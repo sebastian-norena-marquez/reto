@@ -1,0 +1,6 @@
+{
+  "title": "Reparto",
+  "brand": "codelab",
+  "voice": "sebastian",
+  "say": [["\\bIVA\\b", "iva"], ["\\bReparto\\b", "reparto"], ["\\bBelo\\b", "belo"]]
+}

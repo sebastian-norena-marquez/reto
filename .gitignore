@@ -1,0 +1,13 @@
+# audio intermedio del generador de video (se regenera con narrate.py)
+video/*/audio/
+video/*/words.json
+video/*/narration.log
+video/*/narration.out
+
+# cuadros sueltos de revisión
+video/definitivos/*.png
+
+node_modules/
+.DS_Store
+.env
+.env.*
