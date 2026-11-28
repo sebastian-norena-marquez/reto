@@ -20,8 +20,8 @@ def limpio():
     if R.BD.exists():
         R.BD.unlink()
     con = R.conectar()
-    con.execute("INSERT OR IGNORE INTO personas VALUES ('Ana','Colombia','ana','COLt')")
-    con.execute("INSERT OR IGNORE INTO personas VALUES ('Caro','Argentina','caro','ARGt')")
+    con.execute("INSERT OR IGNORE INTO personas VALUES ('Ana','Colombia','ana','COLt','tok-ana')")
+    con.execute("INSERT OR IGNORE INTO personas VALUES ('Caro','Argentina','caro','ARGt','tok-caro')")
     con.commit()
     return con
 
@@ -113,6 +113,44 @@ try:
     raise AssertionError("se saltó el tope mensual")
 except R.Rechazo as e:
     assert "tope" in str(e)
+
+# --- el mismo depósito no se reparte dos veces -----------------------------
+
+con = limpio()
+R.poner(con, "saldo_belo", "1000000")
+p1 = R.registrar_deposito(con, "tx-dep-1", "1000000", REGLAS)
+assert p1 is not None and p1["belo_tx"] == "tx-dep-1"
+assert R.registrar_deposito(con, "tx-dep-1", "1000000", REGLAS) is None, \
+    "releyó el historial y repartió el mismo depósito otra vez"
+# otro depósito sí entra
+assert R.registrar_deposito(con, "tx-dep-2", "500000", REGLAS) is not None
+
+try:
+    R.registrar_deposito(con, "", "1000", REGLAS)
+    raise AssertionError("aceptó un depósito sin identificador de Belo")
+except R.Rechazo:
+    pass
+
+# --- el mismo pago no se registra dos veces --------------------------------
+
+con = limpio()
+R.poner(con, "saldo_belo", "5000000")
+R.aplicar_reparto(con, R.proponer_reparto(con, "5000000", REGLAS), REGLAS)
+plan = R.plan_pago(con, "Ana", "1000000", REGLAS)
+R.registrar_pago(con, plan, "tx-pago-1", REGLAS)
+try:
+    R.registrar_pago(con, plan, "tx-pago-1", REGLAS)
+    raise AssertionError("registró el mismo pago dos veces")
+except R.Rechazo:
+    pass
+assert R.D(R.sacar(con, "saldo_belo")) == Decimal("4000000"), "solo bajó una vez"
+
+# --- el rendimiento que leyó el agente -------------------------------------
+
+R.guardar_belo(con, "4000000", {"total": "12345", "hoy": "300", "mes": "9000"}, REGLAS)
+e = R.estado(con, REGLAS)
+assert e["rendido"]["total"] == "$12.345", e["rendido"]
+assert e["personas"][0]["enlace"].startswith("/persona/"), e["personas"][0]
 
 # --- formato para leer ------------------------------------------------------
 

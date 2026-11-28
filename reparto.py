@@ -19,6 +19,7 @@ Uso:
 
 import json
 import os
+import secrets
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -49,11 +50,19 @@ CREATE TABLE IF NOT EXISTS personas (
     nombre TEXT PRIMARY KEY,
     pais TEXT NOT NULL,
     belotag TEXT NOT NULL,
-    moneda TEXT NOT NULL
+    moneda TEXT NOT NULL,
+    token TEXT UNIQUE          -- su enlace privado; el nombre es adivinable
 );
 CREATE TABLE IF NOT EXISTS estado (
     clave TEXT PRIMARY KEY,
     valor TEXT NOT NULL
+);
+-- Los movimientos de Belo ya procesados. Sin esto, leer el historial dos veces
+-- repartiría el mismo depósito dos veces.
+CREATE TABLE IF NOT EXISTS vistos (
+    belo_tx TEXT PRIMARY KEY,
+    ts TEXT NOT NULL,
+    que TEXT NOT NULL
 );
 """
 
@@ -89,9 +98,14 @@ def plata(d: Decimal, decimales: int) -> str:
 # ---------------------------------------------------------------------- base
 
 def conectar() -> sqlite3.Connection:
+    BD.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(BD)
     con.row_factory = sqlite3.Row
     con.executescript(ESQUEMA)
+    try:  # bases creadas antes de que existiera el token
+        con.execute("ALTER TABLE personas ADD COLUMN token TEXT")
+    except sqlite3.OperationalError:
+        pass
     return con
 
 
@@ -201,6 +215,42 @@ def aplicar_reparto(con, propuesta: dict, r: dict) -> None:
     con.commit()
 
 
+def ya_visto(con, belo_tx: str) -> bool:
+    return bool(con.execute("SELECT 1 FROM vistos WHERE belo_tx = ?",
+                            (belo_tx,)).fetchone())
+
+
+def marcar_visto(con, belo_tx: str, que: str) -> None:
+    con.execute("INSERT OR IGNORE INTO vistos (belo_tx, ts, que) VALUES (?, ?, ?)",
+                (belo_tx, datetime.now(timezone.utc).isoformat(timespec="seconds"), que))
+    con.commit()
+
+
+def guardar_belo(con, saldo: str, rendimiento: dict, r: dict) -> None:
+    """Lo que el agente leyó del MCP de Belo. El contenedor no habla con Belo."""
+    poner(con, "saldo_belo", fmt(D(saldo), r["decimales"]))
+    for k in ("total", "hoy", "mes"):
+        if k in rendimiento:
+            poner(con, f"rendido_{k}", fmt(D(rendimiento[k]), r["decimales"]))
+
+
+def registrar_deposito(con, belo_tx: str, monto: str, r: dict):
+    """Un depósito de Belo deja una propuesta pendiente.
+
+    Idempotente por el id del movimiento: el agente puede releer el historial
+    cuantas veces quiera sin repartir dos veces la misma plata.
+    """
+    if not belo_tx:
+        raise Rechazo("El depósito tiene que venir con su identificador de Belo.")
+    if ya_visto(con, belo_tx):
+        return None
+    p = proponer_reparto(con, monto, r)
+    p["belo_tx"] = belo_tx
+    marcar_visto(con, belo_tx, f"depósito de {monto}")
+    poner(con, "propuesta", json.dumps(p, ensure_ascii=False))
+    return p
+
+
 def pagado_este_mes(con, persona: str) -> Decimal:
     desde = datetime.now(timezone.utc).strftime("%Y-%m-01")
     filas = con.execute(
@@ -258,7 +308,12 @@ def plan_pago(con, nombre: str, monto_str: str, r: dict) -> dict:
 
 
 def registrar_pago(con, plan: dict, belo_tx: str, r: dict) -> None:
-    """Después de que Belo confirmó. Descuenta el compromiso."""
+    """Después de que Belo confirmó. Descuenta el compromiso.
+
+    Idempotente por el id de la transacción: un reintento no paga dos veces.
+    """
+    if belo_tx and ya_visto(con, belo_tx):
+        raise Rechazo("Ese pago ya estaba registrado.")
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     fila = con.execute(
         "SELECT comprometido FROM bolsillos WHERE nombre = 'nómina'"
@@ -275,6 +330,8 @@ def registrar_pago(con, plan: dict, belo_tx: str, r: dict) -> None:
     # el saldo real de Belo bajó otro tanto
     poner(con, "saldo_belo",
           fmt(D(sacar(con, "saldo_belo", "0")) - D(plan["monto"]), r["decimales"]))
+    if belo_tx:
+        marcar_visto(con, belo_tx, f"pago a {plan['persona']}")
     con.commit()
 
 
@@ -300,7 +357,12 @@ def estado(con, r: dict) -> dict:
         "libre_legible": plata(libre, dec),
         "bolsillos": bolsillos,
         "propuesta": json.loads(pend) if pend else None,
-        "personas": [dict(f) for f in con.execute("SELECT * FROM personas")],
+        "rendido": {k: plata(D(sacar(con, f"rendido_{k}", "0")), dec)
+                    for k in ("total", "hoy", "mes")},
+        "personas": [
+            {"nombre": f["nombre"], "pais": f["pais"], "belotag": f["belotag"],
+             "moneda": f["moneda"], "enlace": f"/persona/{f['token']}"}
+            for f in con.execute("SELECT * FROM personas")],
         "movimientos": [
             {**dict(f), "legible": plata(D(f["monto"]), dec)}
             for f in con.execute(
@@ -324,8 +386,12 @@ def main(argv: list) -> int:
                            ("Caro", "Argentina", "caro", "ARGt"),
                            ("Luis", "México", "luis", "MEXt"),
                            ("Vale", "México", "vale", "MEXt")]:
-            con.execute("INSERT OR IGNORE INTO personas VALUES (?, ?, ?, ?)",
-                        (n, p, t, m))
+            con.execute(
+                "INSERT OR IGNORE INTO personas (nombre, pais, belotag, moneda, token)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (n, p, t, m, secrets.token_urlsafe(12)))
+        con.execute("UPDATE personas SET token = lower(hex(randomblob(9))) "
+                    "WHERE token IS NULL OR token = ''")
         con.commit()
         print("Listo. Equipo cargado y bolsillos vacíos.")
 

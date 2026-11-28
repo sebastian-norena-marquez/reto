@@ -73,6 +73,8 @@
     <div class="cifra"><div class="t">Saldo en Belo</div><div class="v" id="saldo">—</div></div>
     <div class="cifra"><div class="t">Comprometido</div><div class="v" id="comp">—</div></div>
     <div class="cifra libre"><div class="t">Libre</div><div class="v" id="libre">—</div></div>
+    <div class="cifra"><div class="t">Rendido</div><div class="v" id="rendido">—</div>
+      <div class="t" id="rendidoHoy" style="margin-top:6px"></div></div>
   </div>
 
   <h2>Entró plata</h2>
@@ -93,6 +95,9 @@
     <button>Revisar contra las reglas</button>
   </form>
   <div id="plan"></div>
+
+  <h2>El equipo</h2>
+  <div id="equipo"></div>
 
   <h2>Movimientos</h2>
   <table id="movs"></table>
@@ -123,6 +128,8 @@ function pintar(e) {
   $('#saldo').textContent = e.saldo_belo_legible;
   $('#comp').textContent = e.comprometido_legible;
   $('#libre').textContent = e.libre_legible;
+  $('#rendido').textContent = e.rendido.total;
+  $('#rendidoHoy').textContent = `hoy ${e.rendido.hoy} · mes ${e.rendido.mes}`;
 
   const tope = e.bolsillos.reduce((m, b) => Math.max(m, Math.abs(+b.comprometido)), 0) || 1;
   $('#bolsillos').innerHTML = e.bolsillos.length ? e.bolsillos.map(b => `
@@ -147,6 +154,13 @@ function pintar(e) {
 
   $('#persona').innerHTML = e.personas
     .map(p => `<option value="${p.nombre}">${p.nombre} · ${p.pais} · ${p.moneda}</option>`).join('');
+
+  $('#equipo').innerHTML = e.personas.map(p => `
+    <div class="bolsillo"><div class="fila">
+      <span class="n">${p.nombre} <small style="color:var(--tenue);font-weight:600">
+        ${p.pais} · ${p.moneda} · @${p.belotag}</small></span>
+      <a href="${p.enlace}" style="color:var(--acento);font-weight:700;text-decoration:none">su enlace →</a>
+    </div></div>`).join('');
 
   $('#movs').innerHTML = e.movimientos.length ? e.movimientos.map(m => `
     <tr><td class="q">${m.bolsillo}</td><td>${m.motivo}</td>

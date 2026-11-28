@@ -115,6 +115,10 @@ python3 reparto.py init && python3 panel.py
 
 Las reglas se editan en `reglas.json` sin reconstruir nada.
 
+El panel escucha solo en loopback: el ledger no queda expuesto en el wifi del evento.
+
+Cómo el agente conecta esto con Belo está en [AGENTE.md](AGENTE.md).
+
 ## Estado
 
 Esto es un proyecto de hackathon en curso. A la fecha:
@@ -123,10 +127,11 @@ Esto es un proyecto de hackathon en curso. A la fecha:
 - [x] Video de pitch — `video/definitivos/pitch-reparto.mp4`
 - [x] Ledger de bolsillos y motor de reglas, con prueba
 - [x] Panel del dueño, en Docker
-- [ ] Leer el saldo real desde el MCP de Belo
-- [ ] Detectar el depósito que entra
-- [ ] Corrida de pagos contra Belo
-- [ ] Demo de punta a punta
+- [x] Leer el saldo y el rendimiento desde el MCP de Belo
+- [x] Detectar el depósito que entra, sin repartirlo dos veces
+- [x] Página privada de cada persona del equipo
+- [ ] Una transferencia real de punta a punta (falta fondear la cuenta)
+- [ ] Ensayar la demo
 
 ## Este repositorio
 
