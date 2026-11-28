@@ -15,3 +15,6 @@ node_modules/
 # ledger local
 reparto.db
 datos/
+
+# originales en 1080p: pesados, se quedan en local
+video/definitivos/originales/
