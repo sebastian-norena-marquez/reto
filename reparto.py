@@ -243,6 +243,7 @@ def marcar_visto(con, belo_tx: str, que: str) -> None:
 def guardar_belo(con, saldo: str, rendimiento: dict, r: dict) -> None:
     """Lo que el agente leyó del MCP de Belo. El contenedor no habla con Belo."""
     poner(con, "saldo_belo", fmt(D(saldo), r["decimales"]))
+    poner(con, "leido_belo", datetime.now(timezone.utc).isoformat(timespec="seconds"))
     for k in ("total", "hoy", "mes"):
         if k in rendimiento:
             poner(con, f"rendido_{k}", fmt(D(rendimiento[k]), r["decimales"]))
@@ -423,6 +424,21 @@ def pagos_abiertos(con, r: dict) -> list:
     ]
 
 
+def reglas_legibles(r: dict) -> dict:
+    """Las reglas en palabras. El brief las pide claras, así que se ven."""
+    dec = r["decimales"]
+    return {
+        "reparto": [f"{b['pct']}% a {b['nombre']}" for b in r["bolsillos"]]
+                   + [f"{r.get('libre', 'el resto')}, a libre"],
+        "limites": [
+            f"A nadie más de {plata(D(r['tope_persona_mes']), dec)} al mes.",
+            f"Por encima de {plata(D(r['preguntar_sobre']), dec)}, te pregunto siempre.",
+            f"La reserva no baja de {plata(D(r['reserva_minima']), dec)}.",
+            "Cada persona cobra en la moneda de su país; convertir se aprueba aparte.",
+        ],
+    }
+
+
 def estado(con, r: dict) -> dict:
     dec = r["decimales"]
     bolsillos = [
@@ -443,6 +459,8 @@ def estado(con, r: dict) -> dict:
         "libre_legible": plata(libre, dec),
         "bolsillos": bolsillos,
         "propuesta": json.loads(pend) if pend else None,
+        "reglas": reglas_legibles(r),
+        "leido_belo": sacar(con, "leido_belo", ""),
         "rendido": {k: plata(D(sacar(con, f"rendido_{k}", "0")), dec)
                     for k in ("total", "hoy", "mes")},
         "pagos": pagos_abiertos(con, r),
