@@ -94,7 +94,7 @@
     <input id="pagoMonto" inputmode="numeric" placeholder="1200000" required>
     <button>Revisar contra las reglas</button>
   </form>
-  <div id="plan"></div>
+  <div id="pagos"></div>
 
   <h2>El equipo</h2>
   <div id="equipo"></div>
@@ -162,6 +162,16 @@ function pintar(e) {
       <a href="${p.enlace}" style="color:var(--acento);font-weight:700;text-decoration:none">su enlace →</a>
     </div></div>`).join('');
 
+  const color = {planeado:'var(--tenue)', cotizado:'var(--ambar)',
+                 esperando:'var(--ambar)', pagado:'var(--verde)', fallido:'var(--rojo)'};
+  $('#pagos').innerHTML = (e.pagos || []).map(p => `
+    <div class="prop">
+      <p><b>${p.persona}</b> · ${p.legible} · @${p.belotag}</p>
+      <div class="aviso" style="color:${color[p.estado]}">${p.estado.toUpperCase()} — ${p.que_falta}</div>
+      ${p.comision ? `<table><tr><td>Comisión</td><td class="n">${p.comision}</td></tr>
+        <tr><td>La cotización vence</td><td class="n">${p.vence || '—'}</td></tr></table>` : ''}
+    </div>`).join('');
+
   $('#movs').innerHTML = e.movimientos.length ? e.movimientos.map(m => `
     <tr><td class="q">${m.bolsillo}</td><td>${m.motivo}</td>
         <td>${m.regla || ''}</td>
@@ -182,11 +192,7 @@ $('#fPago').onsubmit = async ev => {
   ev.preventDefault();
   const d = await llamar('/api/pagar',
     {persona: $('#persona').value, monto: $('#pagoMonto').value.trim()});
-  $('#plan').innerHTML = d ? `
-    <div class="prop">
-      <p>${d.plan.explicacion}</p>
-      <div class="aviso">Falta la cotización de Belo y tu confirmación en la app.</div>
-    </div>` : '';
+  if (d) pintar(d.estado);
 };
 
 llamar('/api/estado').then(d => d && pintar(d));

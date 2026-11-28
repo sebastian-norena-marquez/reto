@@ -130,6 +130,8 @@ Esto es un proyecto de hackathon en curso. A la fecha:
 - [x] Leer el saldo y el rendimiento desde el MCP de Belo
 - [x] Detectar el depósito que entra, sin repartirlo dos veces
 - [x] Página privada de cada persona del equipo
+- [x] Corrida de pagos con sus estados, de planeado a pagado
+- [x] Modo ensayo: `python3 reparto.py ensayo` deja el ledger listo para la demo
 - [ ] Una transferencia real de punta a punta (falta fondear la cuenta)
 - [ ] Ensayar la demo
 

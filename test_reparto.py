@@ -145,6 +145,54 @@ except R.Rechazo:
     pass
 assert R.D(R.sacar(con, "saldo_belo")) == Decimal("4000000"), "solo bajó una vez"
 
+# --- el pago recorre sus estados, y no se salta ninguno --------------------
+
+con = limpio()
+R.poner(con, "saldo_belo", "5000000")
+R.aplicar_reparto(con, R.proponer_reparto(con, "5000000", REGLAS), REGLAS)
+
+pg = R.crear_pago(con, "Ana", "1200000", REGLAS)
+assert pg["estado"] == "planeado"
+
+try:
+    R.crear_pago(con, "Ana", "100000", REGLAS)
+    raise AssertionError("dejó abrir dos pagos a la misma persona")
+except R.Rechazo:
+    pass
+
+# no se puede dar por pagado sin que Belo haya cotizado
+try:
+    R.avanzar_pago(con, pg["id"], "pagado", "tx-x", REGLAS)
+    raise AssertionError("lo dio por pagado sin cotización")
+except R.Rechazo:
+    pass
+
+R.cotizar_pago(con, pg["id"], "0", "2026-11-29T12:00:00Z")
+assert R.pago(con, pg["id"])["estado"] == "cotizado"
+R.avanzar_pago(con, pg["id"], "esperando", "", REGLAS)
+R.avanzar_pago(con, pg["id"], "pagado", "tx-real-1", REGLAS)
+
+f = R.pago(con, pg["id"])
+assert f["estado"] == "pagado" and f["belo_tx"] == "tx-real-1"
+nom = con.execute("SELECT comprometido FROM bolsillos WHERE nombre='nómina'").fetchone()
+assert nom["comprometido"] == "1200000", nom["comprometido"]
+assert R.D(R.sacar(con, "saldo_belo")) == Decimal("3800000")
+assert R.pagos_abiertos(con, REGLAS) == [], "un pago cerrado no sigue abierto"
+
+# un pago cerrado no se reabre
+try:
+    R.avanzar_pago(con, pg["id"], "pagado", "tx-real-1", REGLAS)
+    raise AssertionError("reabrió un pago cerrado")
+except R.Rechazo:
+    pass
+
+# un estado que no existe
+try:
+    R.avanzar_pago(con, pg["id"], "inventado", "", REGLAS)
+    raise AssertionError("aceptó un estado inventado")
+except R.Rechazo:
+    pass
+
 # --- el rendimiento que leyó el agente -------------------------------------
 
 R.guardar_belo(con, "4000000", {"total": "12345", "hoy": "300", "mes": "9000"}, REGLAS)

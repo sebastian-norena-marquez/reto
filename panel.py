@@ -18,6 +18,9 @@ PUERTO = int(os.environ.get("PUERTO", "8099"))
 # publicación de Docker ya está limitada a 127.0.0.1 en compose.yaml.
 HOST = os.environ.get("HOST", "127.0.0.1")
 ORIGENES = {None, f"http://localhost:{PUERTO}", f"http://127.0.0.1:{PUERTO}"}
+# Host esperado: sin esto, un dominio que resuelva a 127.0.0.1 podría leer el
+# estado desde el navegador del dueño y llevarse los enlaces privados del equipo.
+ANFITRIONES = {f"localhost:{PUERTO}", f"127.0.0.1:{PUERTO}", f"[::1]:{PUERTO}"}
 
 
 class Mango(BaseHTTPRequestHandler):
@@ -47,7 +50,12 @@ class Mango(BaseHTTPRequestHandler):
         self.responder(json.dumps(dato, ensure_ascii=False).encode(),
                        "application/json; charset=utf-8", codigo)
 
+    def anfitrion_ajeno(self) -> bool:
+        return (self.headers.get("Host") or "") not in ANFITRIONES
+
     def do_GET(self):
+        if self.anfitrion_ajeno():
+            return self.json({"error": "Petición de otro sitio."}, 403)
         if self.path in ("/", "/index.html"):
             self.responder((RAIZ / "panel.html").read_bytes(),
                            "text/html; charset=utf-8")
@@ -66,6 +74,8 @@ class Mango(BaseHTTPRequestHandler):
             self.json({"error": "No hay nada en esa dirección."}, 404)
 
     def do_POST(self):
+        if self.anfitrion_ajeno():
+            return self.json({"error": "Petición de otro sitio."}, 403)
         # El panel no tiene login: corre en local y es de un solo dueño. Pero sin
         # esto, cualquier página que el dueño abra podría aprobar un reparto desde
         # su propio navegador. Exigir JSON obliga a un preflight que no contestamos.
@@ -109,9 +119,18 @@ class Mango(BaseHTTPRequestHandler):
             elif self.path == "/api/descartar":
                 R.poner(self.con, "propuesta", "")
             elif self.path == "/api/pagar":
-                plan = R.plan_pago(self.con, cuerpo["persona"], cuerpo["monto"],
-                                   self.reglas)
-                return self.json({"plan": plan})
+                plan = R.crear_pago(self.con, cuerpo["persona"], cuerpo["monto"],
+                                    self.reglas)
+                return self.json({"plan": plan,
+                                  "estado": R.estado(self.con, self.reglas)})
+            elif self.path == "/api/pago-cotizado":
+                # lo que Belo cotizó: no debita nada todavía
+                R.cotizar_pago(self.con, int(cuerpo["id"]), cuerpo["comision"],
+                               cuerpo["vence"])
+            elif self.path == "/api/pago-estado":
+                R.avanzar_pago(self.con, int(cuerpo["id"]), cuerpo["estado"],
+                               cuerpo.get("belo_tx", ""), self.reglas,
+                               cuerpo.get("nota", ""))
             else:
                 return self.json({"error": "No hay nada en esa dirección."}, 404)
         except R.Rechazo as e:

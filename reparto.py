@@ -57,6 +57,20 @@ CREATE TABLE IF NOT EXISTS estado (
     clave TEXT PRIMARY KEY,
     valor TEXT NOT NULL
 );
+-- Una corrida de pago, desde que se planea hasta que Belo la confirma.
+CREATE TABLE IF NOT EXISTS pagos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    persona TEXT NOT NULL,
+    belotag TEXT NOT NULL,
+    moneda TEXT NOT NULL,
+    monto TEXT NOT NULL,
+    estado TEXT NOT NULL,      -- planeado | cotizado | esperando | pagado | fallido
+    comision TEXT,
+    vence TEXT,
+    belo_tx TEXT,
+    nota TEXT
+);
 -- Los movimientos de Belo ya procesados. Sin esto, leer el historial dos veces
 -- repartiría el mismo depósito dos veces.
 CREATE TABLE IF NOT EXISTS vistos (
@@ -337,6 +351,78 @@ def registrar_pago(con, plan: dict, belo_tx: str, r: dict) -> None:
 
 # -------------------------------------------------------------------- lectura
 
+ESTADOS = {
+    "planeado": "Pasó las reglas. Falta pedirle la cotización a Belo.",
+    "cotizado": "Belo cotizó. Revisa el destino y el monto antes de confirmar.",
+    "esperando": "Esperando que lo apruebes en la app de Belo.",
+    "pagado": "Belo lo ejecutó.",
+    "fallido": "Belo no lo ejecutó.",
+}
+
+
+def crear_pago(con, nombre: str, monto: str, r: dict) -> dict:
+    """Planea un pago. Lo valida contra las reglas, pero no mueve nada."""
+    plan = plan_pago(con, nombre, monto, r)
+    if con.execute(
+        "SELECT 1 FROM pagos WHERE persona = ? AND estado IN "
+        "('planeado','cotizado','esperando')", (nombre,)
+    ).fetchone():
+        raise Rechazo(f"Ya hay un pago a {nombre} sin terminar. Ciérralo antes.")
+    cur = con.execute(
+        "INSERT INTO pagos (ts, persona, belotag, moneda, monto, estado) "
+        "VALUES (?, ?, ?, ?, ?, 'planeado')",
+        (datetime.now(timezone.utc).isoformat(timespec="seconds"), nombre,
+         plan["belotag"], plan["moneda"], plan["monto"]))
+    con.commit()
+    return {**plan, "id": cur.lastrowid, "estado": "planeado"}
+
+
+def pago(con, pago_id: int):
+    f = con.execute("SELECT * FROM pagos WHERE id = ?", (pago_id,)).fetchone()
+    if not f:
+        raise Rechazo("No encuentro ese pago.")
+    return f
+
+
+def cotizar_pago(con, pago_id: int, comision: str, vence: str) -> None:
+    """Lo que Belo cotizó. Una cotización no debita nada."""
+    f = pago(con, pago_id)
+    if f["estado"] not in ("planeado", "cotizado"):
+        raise Rechazo(f"Ese pago ya está {f['estado']}; no se puede volver a cotizar.")
+    con.execute("UPDATE pagos SET estado='cotizado', comision=?, vence=? WHERE id=?",
+                (comision, vence, pago_id))
+    con.commit()
+
+
+def avanzar_pago(con, pago_id: int, estado: str, belo_tx: str, r: dict,
+                 nota: str = "") -> None:
+    """Mueve el pago por sus estados. Al llegar a 'pagado' toca el ledger."""
+    if estado not in ("esperando", "pagado", "fallido"):
+        raise Rechazo(f"No conozco el estado '{estado}'.")
+    f = pago(con, pago_id)
+    if f["estado"] == "pagado":
+        raise Rechazo("Ese pago ya está cerrado.")
+    if estado == "pagado":
+        if f["estado"] == "planeado":
+            raise Rechazo("Falta la cotización de Belo antes de darlo por pagado.")
+        plan = {"persona": f["persona"], "monto": f["monto"]}
+        registrar_pago(con, plan, belo_tx, r)
+    con.execute("UPDATE pagos SET estado=?, belo_tx=?, nota=? WHERE id=?",
+                (estado, belo_tx or f["belo_tx"], nota or f["nota"], pago_id))
+    con.commit()
+
+
+def pagos_abiertos(con, r: dict) -> list:
+    dec = r["decimales"]
+    return [
+        {**dict(f), "legible": plata(D(f["monto"]), dec),
+         "que_falta": ESTADOS.get(f["estado"], "")}
+        for f in con.execute(
+            "SELECT * FROM pagos WHERE estado != 'pagado' AND estado != 'fallido' "
+            "ORDER BY id DESC")
+    ]
+
+
 def estado(con, r: dict) -> dict:
     dec = r["decimales"]
     bolsillos = [
@@ -359,6 +445,7 @@ def estado(con, r: dict) -> dict:
         "propuesta": json.loads(pend) if pend else None,
         "rendido": {k: plata(D(sacar(con, f"rendido_{k}", "0")), dec)
                     for k in ("total", "hoy", "mes")},
+        "pagos": pagos_abiertos(con, r),
         "personas": [
             {"nombre": f["nombre"], "pais": f["pais"], "belotag": f["belotag"],
              "moneda": f["moneda"], "enlace": f"/persona/{f['token']}"}
@@ -394,6 +481,20 @@ def main(argv: list) -> int:
                     "WHERE token IS NULL OR token = ''")
         con.commit()
         print("Listo. Equipo cargado y bolsillos vacíos.")
+
+    elif cmd == "ensayo":
+        # Deja el ledger listo para ensayar la demo, sin tocar el equipo.
+        for t in ("bolsillos", "movimientos", "vistos", "pagos"):
+            con.execute(f"DELETE FROM {t}")
+        con.execute("DELETE FROM estado")
+        con.commit()
+        monto = args[0] if args else "5000000"
+        poner(con, "saldo_belo", fmt(D(monto), r["decimales"]))
+        p = registrar_deposito(con, f"ensayo-{int(datetime.now().timestamp())}",
+                               monto, r)
+        print("Listo para ensayar.")
+        print(p["explicacion"])
+        print("\nAprueba en el panel: http://localhost:8099")
 
     elif cmd == "saldo":
         poner(con, "saldo_belo", fmt(D(args[0]), r["decimales"]))
@@ -432,6 +533,11 @@ def main(argv: list) -> int:
         plan = plan_pago(con, args[0], args[1], r)
         registrar_pago(con, plan, args[2] if len(args) > 2 else "", r)
         print(f"Registrado. {plan['persona']} cobró {plata(D(plan['monto']), r['decimales'])}.")
+
+    elif cmd == "pagos":
+        for f in pagos_abiertos(con, r):
+            print(f"#{f['id']}  {f['persona']:<8} {f['legible']:>14}  "
+                  f"{f['estado']:<10} {f['que_falta']}")
 
     elif cmd == "estado":
         e = estado(con, r)

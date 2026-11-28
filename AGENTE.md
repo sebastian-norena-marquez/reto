@@ -52,8 +52,9 @@ POST /api/pagar
 {"persona": "Ana", "monto": "1200000"}
 ```
 
-Si alguna regla lo impide, devuelve el motivo en español y ahí se acaba. Si pasa, devuelve
-el plan con el belotag de destino.
+Si alguna regla lo impide, devuelve el motivo en español y ahí se acaba. Si pasa, crea el
+pago en estado `planeado` y devuelve su `id`. Mantén ese `id`: todo lo demás va contra él,
+y el panel muestra el estado en vivo mientras tanto.
 
 Entonces, contra Belo:
 
@@ -67,15 +68,22 @@ Entonces, contra Belo:
 5. La confirmación queda esperando a que la persona apruebe en la app de Belo con el código
    que le llega al correo. Consulta la transacción hasta que termine en éxito o fallo.
 
-Cuando Belo diga que salió, y solo entonces:
+Ve contándoselo a Reparto por el camino, para que el dueño lo vea en el panel:
 
 ```
-POST /api/registrar-pago
-{"persona": "Ana", "monto": "1200000", "belo_tx": "<id de la transacción>"}
+POST /api/pago-cotizado   {"id": 1, "comision": "0", "vence": "12:04"}
+POST /api/pago-estado     {"id": 1, "estado": "esperando"}
+POST /api/pago-estado     {"id": 1, "estado": "pagado", "belo_tx": "<id de Belo>"}
 ```
 
-Reparto descuenta el compromiso de nómina y baja el saldo. Si ese `belo_tx` ya estaba
-registrado, lo rechaza: un reintento no paga dos veces.
+El estado `pagado` es el único que toca el ledger: descuenta el compromiso de nómina y baja
+el saldo. Si Belo falló, manda `fallido` con una `nota` y el compromiso se queda donde está.
+
+Reparto no deja saltarse pasos. No se puede dar por pagado algo que nunca se cotizó, ni
+reabrir un pago cerrado, ni tener dos pagos abiertos a la misma persona. Y si el `belo_tx`
+ya estaba registrado, lo rechaza: un reintento no paga dos veces.
+
+Los estados son: `planeado` → `cotizado` → `esperando` → `pagado`, o `fallido`.
 
 ---
 
