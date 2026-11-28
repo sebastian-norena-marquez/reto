@@ -125,6 +125,7 @@ Esto es un proyecto de hackathon en curso. A la fecha:
 
 - [x] Propuesta, arquitectura y pitch
 - [x] Video de pitch — `video/definitivos/pitch-reparto.mp4`
+- [x] Video de la demo, sobre el panel real — `video/definitivos/demo-reparto.mp4`
 - [x] Ledger de bolsillos y motor de reglas, con prueba
 - [x] Panel del dueño, en Docker
 - [x] Leer el saldo y el rendimiento desde el MCP de Belo
@@ -133,7 +134,8 @@ Esto es un proyecto de hackathon en curso. A la fecha:
 - [x] Corrida de pagos con sus estados, de planeado a pagado
 - [x] Modo ensayo: `python3 reparto.py ensayo` deja el ledger listo para la demo
 - [ ] Una transferencia real de punta a punta (falta fondear la cuenta)
-- [ ] Ensayar la demo
+- [x] Recorrido completo grabado
+- [ ] Ensayar la demo en vivo
 
 ## Este repositorio
 
