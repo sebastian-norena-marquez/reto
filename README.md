@@ -49,18 +49,54 @@ y ahí sí el dinero se mueve de verdad.
 Eso quita la fricción de onboarding que mata a los productos de este tipo — y para Belo
 significa que cada retiro es una cuenta nueva.
 
-## Belo y Twin
+## Cómo se apoya en Belo
 
-Herramientas del MCP de Belo que usa el producto:
+Reparto habla con la cuenta de Belo a través de su MCP. Lo que de verdad usa:
 
-- `account.balances` — saldo disponible contra saldo comprometido
-- `account.yields` — lo que no sale todavía, rinde
-- `exchange.fx` — conversión a la moneda de destino
-- `Approve transaction` — la aprobación humana de cada corrida
-- Fiat ⇄ Crypto Ramp — entrada y salida en cada país
+| Qué necesita Reparto | Cómo lo resuelve Belo |
+|---|---|
+| Saber qué hay | Saldo por moneda, con lo que lleva rendido: total, hoy y mes |
+| Pagarle a una persona | Transferencia en dos pasos: cotización y confirmación |
+| Cambiar de moneda | Swap, también en dos pasos |
+| La aprobación humana | La confirmación queda en espera hasta que la persona aprueba **en la app de Belo** |
+| La libreta del equipo | Los contactos de la cuenta |
 
-Pagos en moneda local con las **Twin Stablecoins** (`COLt`, `ARGt`, `MEXt`), ERC-20 de
-transferencia permissionless sobre Arbitrum, con pools de Curve contra USDT0 para cotizar.
+**La aprobación no la inventamos nosotros.** Nada se ejecuta hasta que un humano confirma
+en Belo con un código que le llega al correo. El requisito de control humano del reto lo
+cumple la infraestructura del propio sponsor.
+
+### Por qué los frascos son nuestros y no alcancías de Belo
+
+Belo tiene alcancías, pero su MCP las expone **solo de lectura**: no se puede mover plata
+hacia adentro ni hacia afuera. Por eso los bolsillos de Reparto — nómina, IVA, reserva,
+libre — son un **ledger propio** sobre un único saldo de Belo. Cada peso queda comprometido
+contablemente, y el movimiento real solo ocurre cuando alguien cobra.
+
+Eso es, además, lo que permite que una persona del equipo vea su plata sin registrarse.
+
+### Pagar en pesos colombianos no cuesta nada
+
+Transferencia de cuenta a cuenta de Belo, por belotag:
+
+```
+COLt → BELOTAG         comisión 0, sin mínimo
+COLt → BASE            comisión 0, mínimo 3.519
+COLt → ARBITRUM_ONE    comisión 0, mínimo 3.519
+```
+
+### Y el saldo rinde quieto
+
+```
+ARGt 19,00%   BRAt 17,30%   COLt 14,23%   USDT 10,00%   MEXt 4,50%
+```
+
+Rinde donde está, sin moverlo a ninguna parte. *"Lo que no sale hasta el día de pago se
+queda rindiendo"* no hay que construirlo: ocurre solo.
+
+Las monedas locales son las **Twin Stablecoins** (`COLt`, `ARGt`, `MEXt`, `BRAt`, `CHLt`,
+`PERt`, `BOLt`), ERC-20 de transferencia permissionless sobre Arbitrum y Base.
+
+> Comisiones, mínimos y tasas leídos de la cuenta el 28/11/2026. Cambian.
 
 ## Estado
 
