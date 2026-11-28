@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparto</title>
+<style>
+  :root{
+    --bg:#0A1020; --bg2:#111C33; --linea:#1d2b44;
+    --tinta:#E6F1F5; --tenue:#8FA6B8;
+    --acento:#2DD4BF; --verde:#1FC98A; --ambar:#F0A526; --rojo:#F0556B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tinta);
+    font:16px/1.5 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  .env{max-width:1080px;margin:0 auto;padding:40px 16px 80px}
+  header{display:flex;align-items:baseline;gap:14px;margin-bottom:34px}
+  h1{font-size:30px;margin:0;letter-spacing:-.5px}
+  h1 b{color:var(--acento)}
+  header span{color:var(--tenue);font-size:14px}
+
+  .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .cifra{background:var(--bg2);border:1px solid var(--linea);border-radius:16px;padding:20px 22px}
+  .cifra .t{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--tenue)}
+  .cifra .v{font-size:34px;font-weight:800;margin-top:8px;letter-spacing:-1px}
+  .cifra.libre .v{color:var(--acento)}
+
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.4px;color:var(--tenue);
+     margin:38px 0 14px;font-weight:700}
+
+  .bolsillo{background:var(--bg2);border:1px solid var(--linea);border-radius:14px;
+    padding:16px 20px;margin-bottom:10px}
+  .bolsillo .fila{display:flex;justify-content:space-between;align-items:baseline}
+  .bolsillo .n{font-weight:700;font-size:18px}
+  .bolsillo .m{font-weight:800;font-size:20px}
+  .barra{height:8px;border-radius:4px;background:#17243a;margin-top:12px;overflow:hidden}
+  .barra i{display:block;height:100%;border-radius:4px;background:var(--acento)}
+
+  .prop{background:linear-gradient(180deg,rgba(45,212,191,.1),transparent);
+    border:1px solid var(--acento);border-radius:18px;padding:24px 26px;margin-bottom:12px}
+  .prop p{font-size:19px;margin:0 0 18px;line-height:1.45}
+  .aviso{color:var(--ambar);font-size:14px;font-weight:700;margin-bottom:14px}
+
+  button{font:inherit;font-weight:700;border:0;border-radius:11px;padding:12px 22px;
+    cursor:pointer;background:var(--acento);color:#06252a}
+  button.fantasma{background:transparent;color:var(--tenue);border:1px solid var(--linea)}
+  button:disabled{opacity:.45;cursor:default}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap}
+
+  form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  input,select{font:inherit;background:var(--bg2);color:var(--tinta);
+    border:1px solid var(--linea);border-radius:11px;padding:12px 14px;min-width:150px}
+  input:focus,select:focus{outline:2px solid var(--acento);outline-offset:-2px}
+
+  .error{background:rgba(240,85,107,.14);border:1px solid var(--rojo);color:#FFD7DD;
+    border-radius:13px;padding:14px 18px;margin-bottom:14px;font-weight:600}
+  .vacio{color:var(--tenue);font-style:italic}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:10px 8px;border-top:1px solid var(--linea);color:var(--tenue)}
+  td.q{color:var(--tinta);font-weight:600}
+  td.n{text-align:right;font-weight:700;color:var(--tinta);white-space:nowrap}
+  td.n.sale{color:var(--rojo)}
+</style>
+</head>
+<body>
+<div class="env">
+  <header><h1>re<b>parto</b></h1><span id="moneda"></span></header>
+
+  <div id="error"></div>
+
+  <div class="cifras">
+    <div class="cifra"><div class="t">Saldo en Belo</div><div class="v" id="saldo">—</div></div>
+    <div class="cifra"><div class="t">Comprometido</div><div class="v" id="comp">—</div></div>
+    <div class="cifra libre"><div class="t">Libre</div><div class="v" id="libre">—</div></div>
+  </div>
+
+  <h2>Entró plata</h2>
+  <form id="fEntra">
+    <input id="monto" inputmode="numeric" placeholder="5000000" required>
+    <button>Proponer reparto</button>
+    <button type="button" class="fantasma" id="bSaldo">Fijar saldo de Belo</button>
+  </form>
+  <div id="propuesta"></div>
+
+  <h2>Bolsillos</h2>
+  <div id="bolsillos"></div>
+
+  <h2>Pagar</h2>
+  <form id="fPago">
+    <select id="persona"></select>
+    <input id="pagoMonto" inputmode="numeric" placeholder="1200000" required>
+    <button>Revisar contra las reglas</button>
+  </form>
+  <div id="plan"></div>
+
+  <h2>Movimientos</h2>
+  <table id="movs"></table>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let ESTADO = null;
+
+const pintarError = m => {
+  $('#error').innerHTML = m ? `<div class="error">${m}</div>` : '';
+};
+
+async function llamar(ruta, cuerpo) {
+  const r = await fetch(ruta, cuerpo
+    ? {method:'POST', headers:{'Content-Type':'application/json'},
+       body: JSON.stringify(cuerpo)}
+    : undefined);
+  const dato = await r.json();
+  if (!r.ok) { pintarError(dato.error || 'Algo falló.'); return null; }
+  pintarError('');
+  return dato;
+}
+
+function pintar(e) {
+  ESTADO = e;
+  $('#moneda').textContent = e.moneda;
+  $('#saldo').textContent = e.saldo_belo_legible;
+  $('#comp').textContent = e.comprometido_legible;
+  $('#libre').textContent = e.libre_legible;
+
+  const tope = e.bolsillos.reduce((m, b) => Math.max(m, Math.abs(+b.comprometido)), 0) || 1;
+  $('#bolsillos').innerHTML = e.bolsillos.length ? e.bolsillos.map(b => `
+    <div class="bolsillo">
+      <div class="fila"><span class="n">${b.nombre}</span><span class="m">${b.legible}</span></div>
+      <div class="barra"><i style="width:${Math.max(2, Math.abs(+b.comprometido) / tope * 100)}%"></i></div>
+    </div>`).join('') : '<p class="vacio">Todavía no hay nada repartido.</p>';
+
+  $('#propuesta').innerHTML = e.propuesta ? `
+    <div class="prop">
+      <p>${e.propuesta.explicacion}</p>
+      ${e.propuesta.sobre_umbral ? '<div class="aviso">Pasa el umbral que pediste que te consultara.</div>' : ''}
+      <div class="acciones">
+        <button id="bOk">Aprobar</button>
+        <button class="fantasma" id="bNo">Descartar</button>
+      </div>
+    </div>` : '';
+  if (e.propuesta) {
+    $('#bOk').onclick = async () => { const d = await llamar('/api/aprobar', {}); if (d) pintar(d); };
+    $('#bNo').onclick = async () => { const d = await llamar('/api/descartar', {}); if (d) pintar(d); };
+  }
+
+  $('#persona').innerHTML = e.personas
+    .map(p => `<option value="${p.nombre}">${p.nombre} · ${p.pais} · ${p.moneda}</option>`).join('');
+
+  $('#movs').innerHTML = e.movimientos.length ? e.movimientos.map(m => `
+    <tr><td class="q">${m.bolsillo}</td><td>${m.motivo}</td>
+        <td>${m.regla || ''}</td>
+        <td class="n ${+m.monto < 0 ? 'sale' : ''}">${m.legible}</td></tr>`).join('')
+    : '<tr><td class="vacio">Sin movimientos.</td></tr>';
+}
+
+$('#fEntra').onsubmit = async ev => {
+  ev.preventDefault();
+  const d = await llamar('/api/proponer', {monto: $('#monto').value.trim()});
+  if (d) pintar(d);
+};
+$('#bSaldo').onclick = async () => {
+  const d = await llamar('/api/saldo', {monto: $('#monto').value.trim()});
+  if (d) pintar(d);
+};
+$('#fPago').onsubmit = async ev => {
+  ev.preventDefault();
+  const d = await llamar('/api/pagar',
+    {persona: $('#persona').value, monto: $('#pagoMonto').value.trim()});
+  $('#plan').innerHTML = d ? `
+    <div class="prop">
+      <p>${d.plan.explicacion}</p>
+      <div class="aviso">Falta la cotización de Belo y tu confirmación en la app.</div>
+    </div>` : '';
+};
+
+llamar('/api/estado').then(d => d && pintar(d));
+</script>
+</body>
+</html>

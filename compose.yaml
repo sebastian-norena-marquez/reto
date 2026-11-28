@@ -1,0 +1,11 @@
+services:
+  reparto:
+    build: .
+    ports:
+      - "8099:8099"
+    volumes:
+      # el ledger sobrevive al contenedor
+      - ./datos:/datos
+      # las reglas se editan sin reconstruir la imagen
+      - ./reglas.json:/app/reglas.json:ro
+    restart: unless-stopped

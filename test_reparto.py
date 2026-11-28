@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Chequeo del ledger y el motor de reglas.  python3 test_reparto.py
+
+Lo que de verdad importa aquí: que la suma de los bolsillos sea exactamente lo
+que entró (ni un peso perdido en el redondeo) y que ninguna regla se pueda
+saltar. Si algo de eso se rompe, el producto miente sobre plata ajena.
+"""
+
+import tempfile
+from decimal import Decimal
+from pathlib import Path
+
+import reparto as R
+
+R.BD = Path(tempfile.mkdtemp()) / "prueba.db"
+REGLAS = R.reglas()
+
+
+def limpio():
+    if R.BD.exists():
+        R.BD.unlink()
+    con = R.conectar()
+    con.execute("INSERT OR IGNORE INTO personas VALUES ('Ana','Colombia','ana','COLt')")
+    con.execute("INSERT OR IGNORE INTO personas VALUES ('Caro','Argentina','caro','ARGt')")
+    con.commit()
+    return con
+
+
+def suma(p):
+    return sum(R.D(l["monto"]) for l in p["lineas"])
+
+
+# --- el reparto no pierde ni un peso ---------------------------------------
+
+con = limpio()
+p = R.proponer_reparto(con, "5000000", REGLAS)
+reparto = {l["bolsillo"]: l["monto"] for l in p["lineas"]}
+assert reparto["nómina"] == "2400000", reparto
+assert reparto["impuestos"] == "950000", reparto
+assert reparto["reserva"] == "1000000", reparto
+assert reparto["libre"] == "650000", reparto
+assert suma(p) == Decimal("5000000"), suma(p)
+
+# un monto feo: el residuo del redondeo cae en libre, no se evapora
+for monto in ["1", "7", "1000001", "333333", "99999999"]:
+    p = R.proponer_reparto(con, monto, REGLAS)
+    assert suma(p) == R.D(monto), (monto, str(suma(p)))
+
+# --- lo que las reglas no dejan pasar --------------------------------------
+
+for malo in ["0", "-5000"]:
+    try:
+        R.proponer_reparto(con, malo, REGLAS)
+        raise AssertionError(f"aceptó un monto de {malo}")
+    except R.Rechazo:
+        pass
+
+try:
+    R.proponer_reparto(con, "1000", {**REGLAS, "bolsillos": [
+        {"nombre": "a", "pct": "80"}, {"nombre": "b", "pct": "30"}]})
+    raise AssertionError("aceptó repartir 110%")
+except R.Rechazo:
+    pass
+
+# --- el saldo libre es una resta, no un dato guardado ----------------------
+
+con = limpio()
+R.poner(con, "saldo_belo", "5000000")
+assert R.saldo_libre(con, REGLAS) == Decimal("5000000")
+
+p = R.proponer_reparto(con, "5000000", REGLAS)
+R.aplicar_reparto(con, p, REGLAS)
+assert R.comprometido(con, "COLt") == Decimal("5000000")
+assert R.saldo_libre(con, REGLAS) == Decimal(0), "todo quedó con dueño"
+
+# --- pagar: cada regla cierra su puerta ------------------------------------
+
+try:
+    R.plan_pago(con, "Quien Sea", "1000", REGLAS)
+    raise AssertionError("pagó a alguien que no está en el equipo")
+except R.Rechazo:
+    pass
+
+try:
+    R.plan_pago(con, "Caro", "1000", REGLAS)
+    raise AssertionError("pagó en ARGt desde una nómina en COLt")
+except R.Rechazo:
+    pass
+
+try:
+    R.plan_pago(con, "Ana", "3000000", REGLAS)   # en nómina solo hay 2.400.000
+    raise AssertionError("pagó más de lo que hay en nómina")
+except R.Rechazo:
+    pass
+
+plan = R.plan_pago(con, "Ana", "1200000", REGLAS)
+assert plan["belotag"] == "ana"
+assert plan["sobre_umbral"] is True, "1.200.000 pasa el umbral de 500.000"
+
+# --- el pago descuenta el compromiso y el saldo real -----------------------
+
+R.registrar_pago(con, plan, "tx-123", REGLAS)
+nomina = con.execute(
+    "SELECT comprometido FROM bolsillos WHERE nombre='nómina'").fetchone()
+assert nomina["comprometido"] == "1200000", nomina["comprometido"]
+assert R.D(R.sacar(con, "saldo_belo")) == Decimal("3800000")
+assert R.saldo_libre(con, REGLAS) == Decimal(0), "sigue sin haber plata sin dueño"
+
+# --- el tope mensual cuenta lo ya pagado -----------------------------------
+
+try:
+    R.plan_pago(con, "Ana", "1000000", REGLAS)   # 1,2M + 1M pasa el tope de 2M
+    raise AssertionError("se saltó el tope mensual")
+except R.Rechazo as e:
+    assert "tope" in str(e)
+
+# --- formato para leer ------------------------------------------------------
+
+assert R.plata(Decimal("1200000"), 0) == "$1.200.000"
+assert R.plata(Decimal("-650000"), 0) == "-$650.000"
+assert R.plata(Decimal("1234.56"), 2) == "$1.234,56"
+
+print("todo bien")

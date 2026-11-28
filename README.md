@@ -98,15 +98,34 @@ Las monedas locales son las **Twin Stablecoins** (`COLt`, `ARGt`, `MEXt`, `BRAt`
 
 > Comisiones, mínimos y tasas leídos de la cuenta el 28/11/2026. Cambian.
 
+## Cómo correrlo
+
+```bash
+docker compose up --build
+```
+
+El panel queda en `http://localhost:8099`. La prueba del motor de reglas corre dentro del
+build: si la lógica del reparto está rota, la imagen no se construye.
+
+Sin Docker, no hay nada que instalar — solo librería estándar de Python:
+
+```bash
+python3 reparto.py init && python3 panel.py
+```
+
+Las reglas se editan en `reglas.json` sin reconstruir nada.
+
 ## Estado
 
 Esto es un proyecto de hackathon en curso. A la fecha:
 
 - [x] Propuesta, arquitectura y pitch
 - [x] Video de pitch — `video/definitivos/pitch-reparto.mp4`
-- [ ] Panel web
-- [ ] Reparto automático al recibir fondos
-- [ ] Aprobación y recibo
+- [x] Ledger de bolsillos y motor de reglas, con prueba
+- [x] Panel del dueño, en Docker
+- [ ] Leer el saldo real desde el MCP de Belo
+- [ ] Detectar el depósito que entra
+- [ ] Corrida de pagos contra Belo
 - [ ] Demo de punta a punta
 
 ## Este repositorio
