@@ -46,9 +46,9 @@ services:
       - key: KAIRO_CLAVE
         generateValue: true
       - key: KAIRO_ORIGENES
-        value: https://kairo.onrender.com
+        value: https://kairo-n39c.onrender.com
       - key: KAIRO_FRONTEND_URL
-        value: https://kairo.onrender.com/
+        value: https://kairo-n39c.onrender.com/
       # El plan gratuito no tiene disco: la base vive en /tmp y se reinicia
       # cuando el servicio duerme o se vuelve a desplegar. Al arrancar, Kairo
       # siembra los datos del brief, así que la demo nunca se ve vacía.
