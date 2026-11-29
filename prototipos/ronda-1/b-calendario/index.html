@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy en caja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F4F6F2;      /* fondo: papel de planilla, frío */
+  --hoja:#FCFDFB;       /* superficie del cronograma */
+  --tinta:#1D2B36;      /* texto y la línea de la tasa */
+  --lapiz:#55626D;      /* texto secundario */
+  --renglon:#D7DDD6;    /* líneas finas, ejes */
+  --franja:#E9EDE7;     /* fines de semana y festivos */
+  --pesos:#2A5FB5;      /* serie: pesos (COLt) */
+  --dolares:#16876B;    /* serie: dólares (USDT) */
+  --limite:#C23B57;     /* umbrales del dueño: reserva y aviso del 3 % */
+  --resaltador:#F6D24A; /* lo que el agente marcó */
+  --resaltador-borde:#B8901A;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.5;
+  font-variation-settings:"wdth" 100;
+}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:2px}
+
+.marco{max-width:1392px;margin:0 auto;padding:0 24px}
+
+/* Encabezado */
+.barra{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 12px;border-bottom:1px solid var(--renglon)}
+.empresa{font-weight:700;font-size:17px;font-variation-settings:"wdth" 108;margin:0}
+.empresa span{font-weight:400;color:var(--lapiz)}
+.nav{display:flex;gap:4px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.nav a{display:block;padding:4px 10px;text-decoration:none;color:var(--lapiz);font-size:15px;border-radius:3px}
+.nav a[aria-current]{color:var(--tinta);font-weight:650;background:var(--franja)}
+.nav a:hover{color:var(--tinta)}
+.sello{font-size:13px;color:var(--lapiz)}
+
+/* Respuesta */
+.respuesta{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;padding:36px 0 28px;align-items:end}
+.fecha{margin:0 0 10px;font-size:15px;color:var(--lapiz)}
+.fecha b{color:var(--tinta);font-weight:650}
+h1{margin:0;font-size:44px;line-height:1.08;font-weight:640;letter-spacing:-.01em;font-variation-settings:"wdth" 114;max-width:20ch}
+.matiz{margin:14px 0 0;font-size:18px;line-height:1.5;max-width:60ch;color:var(--tinta)}
+.matiz .q{color:var(--lapiz)}
+
+.senal{border-left:3px solid var(--tinta);padding:2px 0 2px 18px}
+.senal h2{margin:0;font-size:15px;font-weight:600;color:var(--lapiz)}
+.senal .precio{font-size:40px;font-weight:620;line-height:1.1;margin:4px 0 2px;font-variation-settings:"wdth" 96}
+.senal .precio small{font-size:15px;font-weight:500;color:var(--lapiz);margin-left:6px}
+.senal p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.medidor{margin:12px 0 4px;height:8px;border-radius:4px;background:var(--renglon);position:relative}
+.medidor i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--tinta)}
+.medidor-pie{display:flex;justify-content:space-between;font-size:13px;color:var(--lapiz)}
+
+/* Cronograma */
+.crono{background:var(--hoja);border:1px solid var(--renglon);border-radius:6px;margin:0 0 40px}
+.crono-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px 10px}
+.crono-cab h2{margin:0;font-size:20px;font-weight:650;font-variation-settings:"wdth" 108}
+.crono-cab p{margin:2px 0 0;font-size:14px;color:var(--lapiz)}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--lapiz);align-items:center}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.k-linea{width:16px;height:0;border-top:2px solid}
+.k-trazo{width:16px;height:0;border-top:2px dashed var(--limite)}
+.k-resaltado{width:16px;height:10px;background:var(--resaltador);opacity:.75;border-radius:1px}
+.interruptor{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--tinta);background:transparent;padding:7px 14px 7px 10px;border-radius:20px;cursor:pointer;font-size:15px;font-weight:550}
+.interruptor .pista{width:30px;height:18px;border-radius:9px;background:var(--renglon);position:relative;transition:background .2s}
+.interruptor .pista::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--hoja);box-shadow:0 0 0 1px var(--lapiz);transition:transform .2s}
+.interruptor[aria-pressed="true"]{background:var(--resaltador);border-color:var(--resaltador-borde)}
+.interruptor[aria-pressed="true"] .pista{background:var(--tinta)}
+.interruptor[aria-pressed="true"] .pista::after{transform:translateX(12px);box-shadow:none}
+
+.lienzo-scroll{overflow-x:auto;overscroll-behavior-x:contain;position:relative}
+.lienzo{position:relative;min-width:100%}
+.lienzo svg{display:block;font-family:"Archivo",sans-serif}
+.lienzo svg text{font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--hoja);stroke-width:3px;stroke-linejoin:round}
+.lienzo svg text.sin-halo{stroke:none}
+.deslizar{display:none;font-size:14px;line-height:1.45;color:var(--lapiz);padding:0 20px 12px}
+svg .curva{transition:d .6s cubic-bezier(.3,.7,.2,1)}
+.zona-hover{cursor:crosshair}
+.zona-hover:focus{outline:none}
+.lienzo:has(.zona-hover:focus-visible){outline:3px solid var(--tinta);outline-offset:-3px}
+
+.tip{position:absolute;pointer-events:none;background:var(--hoja);border:1px solid var(--tinta);border-radius:4px;padding:10px 12px;min-width:210px;max-width:270px;font-size:13px;line-height:1.35;box-shadow:3px 3px 0 var(--renglon);opacity:0;transition:opacity .12s;z-index:5}
+.tip.ver{opacity:1}
+.tip h3{margin:0 0 6px;font-size:13px;font-weight:650}
+.tip .fila{display:grid;grid-template-columns:14px auto 1fr;gap:6px;align-items:baseline;margin-top:3px}
+.tip .fila b{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip .fila span:last-child{color:var(--lapiz)}
+.tip .lk{width:12px;height:0;border-top:2px solid;align-self:center}
+.tip .ev{margin-top:6px;padding-top:6px;border-top:1px solid var(--renglon);color:var(--tinta)}
+
+/* Debajo del cronograma */
+.abajo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;padding-bottom:64px}
+h2.sec{margin:0 0 4px;font-size:22px;font-weight:650;font-variation-settings:"wdth" 108}
+.sec-sub{margin:0 0 18px;font-size:15px;color:var(--lapiz)}
+
+.propuesta{position:relative}
+.propuesta .quien{font-size:14px;color:var(--lapiz);margin:0 0 8px}
+.propuesta h2{margin:0;font-size:30px;line-height:1.15;font-weight:640;font-variation-settings:"wdth" 108;max-width:28ch}
+.propuesta h2 mark{background:linear-gradient(transparent 52%, var(--resaltador) 52%, var(--resaltador) 92%, transparent 92%);color:inherit;padding:0 2px}
+.propuesta .por-que{font-size:17px;margin:14px 0 0;max-width:62ch}
+.estado-regla{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;padding:12px 14px;background:var(--franja);border-radius:4px;font-size:15px;max-width:62ch}
+.estado-regla svg{flex:none;margin-top:3px}
+
+.escenarios{margin:28px 0 0}
+.escenarios h3{margin:0 0 4px;font-size:16px;font-weight:650}
+.escenarios .nota{margin:0 0 14px;font-size:14px;color:var(--lapiz)}
+.esc{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) 116px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--renglon)}
+.esc:last-of-type{border-bottom:1px solid var(--renglon)}
+.esc .cuando{font-size:15px;line-height:1.3}
+.esc .cuando small{display:block;color:var(--lapiz);font-size:13px}
+.esc .barra-esc{position:relative;height:24px}
+.esc .barra-esc .cero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--tinta)}
+.esc .barra-esc i{position:absolute;top:6px;height:12px;background:var(--tinta)}
+.esc .barra-esc i.neg{background:var(--lapiz);opacity:.55}
+.esc .monto{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.esc .monto small{display:block;font-weight:400;font-size:13px;color:var(--lapiz);white-space:normal;line-height:1.25}
+.piso{margin:18px 0 0;font-size:15px;max-width:62ch}
+.piso b{font-weight:650}
+.riesgos{margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--lapiz);max-width:64ch}
+.riesgos li{padding-left:16px;position:relative;margin-top:4px}
+.riesgos li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border:1.5px solid var(--lapiz);border-radius:50%}
+
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 0;align-items:center}
+.btn{border:1px solid var(--tinta);background:transparent;padding:11px 18px;border-radius:4px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.prim{background:var(--tinta);color:var(--hoja)}
+.btn.prim:hover{background:#2C3E4C}
+.btn.sec:hover{background:var(--franja)}
+.btn.tenue{border-color:transparent;color:var(--lapiz);text-decoration:underline;text-underline-offset:3px;padding-left:6px;padding-right:6px}
+.vence{font-size:13px;color:var(--lapiz);margin:10px 0 0;max-width:60ch}
+
+/* Agenda */
+.agenda table{width:100%;border-collapse:collapse;font-size:15px}
+.agenda caption{text-align:left}
+.agenda th{font-weight:550;font-size:13px;color:var(--lapiz);text-align:left;padding:0 8px 6px 0;border-bottom:1px solid var(--tinta)}
+.agenda th.d,.agenda td.d{text-align:right}
+.agenda td{padding:10px 8px 10px 0;border-bottom:1px solid var(--renglon);vertical-align:top}
+.agenda td.f{white-space:nowrap;width:74px}
+.agenda td.f b{display:block;font-weight:650;font-variant-numeric:tabular-nums}
+.agenda td.f span{font-size:13px;color:var(--lapiz)}
+.agenda .que{line-height:1.3}
+.agenda .que small{display:block;font-size:13px;color:var(--lapiz)}
+.agenda td.d{font-variant-numeric:tabular-nums;white-space:nowrap}
+.agenda tr.entra td.d{color:var(--tinta)}
+.mon{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.agenda tr.clave td{background:linear-gradient(90deg,rgba(246,210,74,.0),rgba(246,210,74,.0))}
+.agenda .cond{color:var(--tinta)}
+.agenda .cond::before{content:"";display:inline-block;width:7px;height:7px;border:1.5px solid var(--limite);border-radius:50%;margin-right:6px;vertical-align:1px}
+
+.reglas{margin-top:40px}
+.reglas ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.reglas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--renglon);font-size:15px;line-height:1.35}
+.reglas li .est{font-size:13px;color:var(--lapiz);white-space:nowrap;text-align:right}
+.reglas li .est b{color:var(--tinta);font-weight:600}
+.reglas .editar{display:inline-block;margin-top:12px;font-size:15px;text-underline-offset:3px}
+
+.pie{border-top:1px solid var(--renglon);padding:18px 0 40px;font-size:13px;color:var(--lapiz)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:1100px){
+  .respuesta{grid-template-columns:1fr;gap:28px}
+  .abajo{grid-template-columns:1fr;gap:48px}
+}
+@media (max-width:640px){
+  .marco{padding:0 16px}
+  .nav{display:none}
+  h1{font-size:31px}
+  .matiz{font-size:16px}
+  .respuesta{padding:24px 0 22px}
+  .senal .precio{font-size:34px}
+  .crono{margin-left:-16px;margin-right:-16px;border-radius:0;border-left:0;border-right:0}
+  .crono-cab{padding:14px 16px 8px}
+  .deslizar{display:block;padding:0 16px 10px}
+  .propuesta h2{font-size:26px}
+  .esc{grid-template-columns:1fr 104px;gap:6px 12px}
+  .esc .barra-esc{grid-column:1 / -1;grid-row:2}
+  .agenda thead{display:none}
+  .agenda tr{display:grid;grid-template-columns:64px 1fr auto;column-gap:10px;border-bottom:1px solid var(--renglon);padding:10px 0}
+  .agenda td{border:0;padding:0}
+  .agenda td.f{grid-row:1 / span 2;width:auto}
+  .agenda td.s{grid-column:2 / -1;font-size:13px;color:var(--lapiz);padding-top:2px}
+  .agenda td.s::before{content:"Queda: ";}
+  .agenda td.c{grid-column:2 / -1;font-size:13px;padding-top:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="marco">
+  <div class="barra">
+    <p class="empresa">Talleres Quimbaya SAS <span>en Belo</span></p>
+    <nav aria-label="Secciones">
+      <ul class="nav">
+        <li><a href="#" aria-current="page">Hoy</a></li>
+        <li><a href="#">Tasa</a></li>
+        <li><a href="#">Propuestas</a></li>
+        <li><a href="#">Pagos</a></li>
+        <li><a href="#">Reglas</a></li>
+        <li><a href="#">Prueba histórica</a></li>
+      </ul>
+    </nav>
+    <p class="sello">Saldos y tasa leídos de Belo hace 4 minutos</p>
+  </div>
+</header>
+
+<main class="marco">
+  <section class="respuesta" aria-labelledby="titular">
+    <div>
+      <p class="fecha">Hoy es <b>sábado 28 de noviembre</b>. Faltan 17 días para la quincena y 32 para la prima.</p>
+      <h1 id="titular">Llegas cubierto al 15 y al 30 de diciembre.</h1>
+      <p class="matiz">El 30 queda justo: después de la nómina con prima te quedan <b class="num">$19.150.000</b>, apenas encima de tu reserva de $17.000.000. <span class="q">Eso cuenta con que el cliente de Bogotá pague los $52.000.000 el 10/12; si se atrasa, los dólares alcanzan para cubrirlo.</span></p>
+    </div>
+    <aside class="senal" aria-labelledby="senal-t">
+      <h2 id="senal-t">Comprar un dólar hoy cuesta</h2>
+      <p class="precio">$3.519,54 <small>por USDT</small></p>
+      <p>Está <b class="num">1,44 %</b> por debajo del promedio de 7 días ($3.571,08), tres días después del pico de $3.612. Tu regla compra cuando llegue al 2 %, en <b class="num">$3.499,66</b>.</p>
+      <div class="medidor" role="img" aria-label="Recorrido hacia la regla de compra: 1,44 de 2 por ciento"><i style="width:72%"></i></div>
+      <div class="medidor-pie num"><span>0 %</span><span>1,44 % de 2 %</span></div>
+    </aside>
+  </section>
+
+  <section class="crono" aria-labelledby="crono-t">
+    <div class="crono-cab">
+      <div>
+        <h2 id="crono-t">La plata en el calendario</h2>
+        <p>De la tasa de los últimos 10 días a los pagos hasta fin de año. Pasa el cursor o usa las flechas para leer cada día.</p>
+      </div>
+      <div class="leyenda" aria-hidden="true">
+        <span><i class="k-linea" style="border-color:var(--pesos)"></i>Pesos</span>
+        <span><i class="k-linea" style="border-color:var(--dolares)"></i>Dólares</span>
+        <span><i class="k-trazo"></i>Tus límites</span>
+        <span><i class="k-resaltado"></i>Plata quieta que el agente marcó</span>
+      </div>
+      <button class="interruptor" id="toggle" aria-pressed="false"><span class="pista"></span>Ver con la propuesta</button>
+    </div>
+    <p class="deslizar">Saldos de hoy: <b class="num">$184.600.000</b> en pesos, <b class="num">US$ 12.480</b> en dólares y MX$ 0 en pesos mexicanos. Desliza para recorrer diciembre o volver a la tasa de los últimos días.</p>
+    <div class="lienzo-scroll" id="scroll">
+      <div class="lienzo" id="lienzo">
+        <div class="tip" id="tip" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="abajo">
+    <section class="propuesta" id="propuesta" aria-labelledby="prop-t">
+      <p class="quien">Lo que el agente vio esta mañana</p>
+      <h2 id="prop-t"><mark>$23.000.000</mark> van a estar quietos hasta el 30/12. ¿Los pones a trabajar en dólares?</h2>
+      <p class="por-que">Son un tercio de lo que te sobra después de los pagos de los próximos 30 días y de la reserva ($69.050.000). Si los pasas hoy recibes <b class="num">≈ US$ 6.535</b> y los vuelves a pesos antes de la nómina del 30.</p>
+      <div class="estado-regla">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#1D2B36" stroke-width="1.5"/><path d="M8 4.5v4l2.5 1.5" fill="none" stroke="#1D2B36" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Todavía no es una sugerencia: tu regla pide que el dólar baje a $3.499,66 y está en $3.519,54. Le faltan <b class="num">$19,88</b>. Si llega, te escribo con la cotización lista. Estos son los números de hoy por si quieres decidir antes.</span>
+      </div>
+
+      <div class="escenarios">
+        <h3>Qué pasa cuando los vuelvas a pesos</h3>
+        <p class="nota">Según a cuánto esté el dólar de venta (retiro vía proveedor, hoy $3.437,11). No es un pronóstico.</p>
+        <div class="esc">
+          <div class="cuando">Si sube a $3.650<small>vuelves a $23.853.000</small></div>
+          <div class="barra-esc" aria-hidden="true"><span class="cero"></span><i data-v="853000"></i></div>
+          <div class="monto">+$853.000</div>
+        </div>
+        <div class="esc">
+          <div class="cuando">Si se queda igual<small>vuelves a $22.461.000</small></div>
+          <div class="barra-esc" aria-hidden="true"><span class="cero"></span><i class="neg" data-v="-539000"></i></div>
+          <div class="monto">−$539.000<small>lo que cuesta ir y volver</small></div>
+        </div>
+        <div class="esc">
+          <div class="cuando">Si baja a $3.350<small>vuelves a $21.892.000</small></div>
+          <div class="barra-esc" aria-hidden="true"><span class="cero"></span><i class="neg" data-v="-1108000"></i></div>
+          <div class="monto">−$1.108.000</div>
+        </div>
+        <div class="esc">
+          <div class="cuando">Rendimiento que dejas de ganar<small>14,23 % en pesos contra 10 % en dólares</small></div>
+          <div class="barra-esc" aria-hidden="true"><span class="cero"></span><i class="neg" data-v="-40000"></i></div>
+          <div class="monto">−$40.000<small>por cada 15 días</small></div>
+        </div>
+        <p class="piso">Aun si el dólar baja a $3.350, el 30/12 llegas con <b class="num">$18.042.000</b> en pesos, por encima de la reserva. Si cae 3 % (≈ $3.334) te aviso para volver a pesos antes de la fecha de pago.</p>
+        <ul class="riesgos">
+          <li>El dólar tiene que subir entre 2,4 % y 3,3 % solo para empatar el costo de ir y volver.</li>
+          <li>De ese 10 % de los dólares, 6,67 % es una campaña temporal de Belo; puede terminar antes del 30/12.</li>
+          <li>Para volver a pesos te sale mejor retirar vía proveedor ($3.437,11) que directo al banco ($3.406,82).</li>
+        </ul>
+      </div>
+
+      <div class="acciones">
+        <button class="btn prim" type="button">Pedir cotización en Belo</button>
+        <button class="btn sec" type="button" id="ver-crono">Verla en el calendario</button>
+        <button class="btn tenue" type="button">Ahora no</button>
+      </div>
+      <p class="vence">La cotización vence en un minuto y no mueve plata. La conversión solo ocurre cuando la confirmas en la app de Belo con tu código.</p>
+    </section>
+
+    <div>
+      <section class="agenda" aria-labelledby="ag-t">
+        <h2 class="sec" id="ag-t">Lo que viene</h2>
+        <p class="sec-sub">Cada pago con la moneda que lo cubre y lo que queda después.</p>
+        <table>
+          <thead><tr><th>Fecha</th><th>Movimiento</th><th class="d">Monto</th><th class="d">Queda</th></tr></thead>
+          <tbody id="agenda-body"></tbody>
+        </table>
+      </section>
+
+      <section class="reglas" aria-labelledby="re-t">
+        <h2 class="sec" id="re-t">Tus reglas, hoy</h2>
+        <p class="sec-sub">Las escribiste tú; el agente las revisa varias veces por hora.</p>
+        <ol>
+          <li><span>La plata de los pagos de los próximos 30 días no se toca, y siempre queda una reserva de $17.000.000.</span><span class="est"><b>Se cumple</b></span></li>
+          <li><span>Sugiéreme comprar dólares si están 2 % por debajo del promedio de 7 días.</span><span class="est"><b>Cerca</b>: 1,44 %</span></li>
+          <li><span>Sugiéreme vender dólares si están 2 % por encima del promedio de 7 días.</span><span class="est">No aplica</span></li>
+          <li><span>Solo sugiere si la ganancia esperada supera el costo de ida y vuelta.</span><span class="est">En espera</span></li>
+          <li><span>Convierte por partes: máximo un tercio del excedente por vez.</span><span class="est">Tope hoy <b class="num">$23.016.666</b></span></li>
+          <li><span>Si compré dólares y caen 3 %, avísame para volver a pesos antes de la fecha de pago.</span><span class="est">Sin compras abiertas</span></li>
+        </ol>
+        <a class="editar" href="#">Cambiar las reglas</a>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="marco pie">Herramienta propia conectada a tu cuenta de Belo. No predice el mercado ni mueve plata sin tu confirmación.</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Datos (28/11/2026) ---------- */
+var INICIO = new Date(2026,10,18);         // 18 nov
+var N = 44;                                // 18 nov .. 31 dic
+var HOY = 10;                              // 28 nov
+var VUELTA = 41;                           // 29 dic: volver a pesos
+var FESTIVOS = {20:"Inmaculada Concepción", 37:"Navidad"}; // 8 dic, 25 dic
+function idx(d,m){ return m===11 ? d-18 : 12+d; } // m: 11 nov, 12 dic
+
+var compraPrev = [3530,3538,3541,3552,3549,3544]; // 12–17 nov, solo para el promedio
+var compra = [3548,3556,3571,3566,3566,3588,3603,3612,3573,3536,3519.54];
+var F_PROV = 3437.11/3519.54, F_DIR = 3406.82/3519.54;
+var serieTodo = compraPrev.concat(compra);
+var prom7 = compra.map(function(_,i){ var s=0; for(var k=0;k<7;k++) s+=serieTodo[i+6-k]; return s/7; });
+var PROM_HOY = prom7[HOY];                 // 3.571,08
+var GATILLO = PROM_HOY*0.98;               // 3.499,66
+var VENTA_HOY = 3437.11, AVISO = 3334;
+var ESCEN = [{v:3650,t:"Si sube a 3.650",r:"+$853.000"},{v:3437.11,t:"Si se queda igual",r:"−$539.000"},{v:3350,t:"Si baja a 3.350",r:"−$1.108.000"}];
+
+var MONTO = 23000000, USD_PROP = 6535, VUELVE = 22461000;
+var EVP = [ // pesos
+  {i:idx(1,12), n:"Arriendo bodega", m:-9800000},
+  {i:idx(10,12), n:"Cliente Bogotá", m:52000000},
+  {i:idx(15,12), n:"Nómina quincena", m:-61300000},
+  {i:idx(20,12), n:"Madera Risaralda", m:-27450000},
+  {i:idx(30,12), n:"Nómina y prima", m:-118900000}
+];
+var EVD = [ // dólares
+  {i:idx(4,12), n:"Herrajes Dongguan", m:-8200},
+  {i:idx(4,12), n:"Cobro distribuidor CDMX", m:15000}
+];
+function saldos(base, evs, prop){
+  var out=[], s=base;
+  for(var i=HOY;i<N;i++){
+    evs.forEach(function(e){ if(e.i===i) s+=e.m; });
+    var v=s;
+    if(prop){ if(i>=HOY && i<VUELTA) v+=prop.ida; else if(i>=VUELTA) v+=prop.vuelta; }
+    out[i]=v;
+  }
+  return out;
+}
+var P0 = saldos(184600000, EVP, null);
+var P1 = saldos(184600000, EVP, {ida:-MONTO, vuelta:VUELVE-MONTO});
+var D0 = saldos(12480, EVD, null);
+var D1 = saldos(12480, EVD, {ida:USD_PROP, vuelta:0});
+
+/* ---------- Formato colombiano ---------- */
+function miles(n){ return Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function cop(n){ return (n<0?"−":"")+"$"+miles(n); }
+function copS(n){ return (n<0?"−":"+")+"$"+miles(n); }
+function usd(n){ return (n<0?"−":"")+"US$ "+miles(n); }
+function usdS(n){ return (n<0?"−":"+")+"US$ "+miles(n); }
+function tasa(n){ var p=n.toFixed(2).split("."); return miles(+p[0])+","+p[1]; }
+function mill(n){ var v=Math.abs(n)/1e6; var s=(Math.round(v*10)/10).toString().replace(".",","); return (n<0?"−":"+")+"$"+s+" M"; }
+var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function fecha(i){ var d=new Date(INICIO); d.setDate(d.getDate()+i); return d; }
+function dsem(i){ return fecha(i).getDay(); }
+
+/* ---------- Agenda ---------- */
+var AG = [
+  {i:idx(1,12), q:"Arriendo bodega", sub:"Cubierto con pesos", mon:"p", m:-9800000, s:P0[idx(1,12)]},
+  {i:idx(4,12), q:"Herrajes Dongguan", sub:"Cubierto con los US$ 12.480 de hoy", mon:"d", m:-8200, s:4280, usd:true},
+  {i:idx(4,12), q:"Cobro distribuidor CDMX", sub:"Entrada esperada", mon:"d", m:15000, s:19280, usd:true},
+  {i:idx(10,12), q:"Cliente Bogotá", sub:"Entrada esperada", mon:"p", m:52000000, s:P0[idx(10,12)]},
+  {i:idx(15,12), q:"Nómina quincena", sub:"Cubierto con pesos", mon:"p", m:-61300000, s:P0[idx(15,12)]},
+  {i:idx(20,12), q:"Madera Risaralda", sub:"Cubierto con pesos. Cae domingo", mon:"p", m:-27450000, s:P0[idx(20,12)]},
+  {i:idx(30,12), q:"Nómina quincena y prima", sub:"", cond:"Cubierto si entra el cobro del 10/12", mon:"p", m:-118900000, s:P0[idx(30,12)]}
+];
+var tb=document.getElementById("agenda-body");
+AG.forEach(function(r){
+  var tr=document.createElement("tr"); if(r.m>0) tr.className="entra";
+  var d=fecha(r.i), falta=r.i-HOY;
+  var c1=document.createElement("td"); c1.className="f";
+  var b=document.createElement("b"); b.textContent=d.getDate()+"/"+(d.getMonth()+1); c1.appendChild(b);
+  var sp=document.createElement("span"); sp.textContent="en "+falta+" días"; c1.appendChild(sp);
+  var c2=document.createElement("td"); c2.className="que";
+  var dot=document.createElement("i"); dot.className="mon"; dot.style.background= r.mon==="p"?"var(--pesos)":"var(--dolares)"; c2.appendChild(dot);
+  c2.appendChild(document.createTextNode(r.q));
+  var sm=document.createElement("small");
+  if(r.cond){ var cs=document.createElement("span"); cs.className="cond"; cs.textContent=r.cond; sm.appendChild(cs);} else sm.textContent=r.sub;
+  c2.appendChild(sm);
+  var c3=document.createElement("td"); c3.className="d"; c3.textContent= r.usd? usdS(r.m) : copS(r.m);
+  var c4=document.createElement("td"); c4.className="d s"; c4.textContent= r.usd? usd(r.s) : cop(r.s);
+  [c1,c2,c3,c4].forEach(function(c){ tr.appendChild(c); });
+  tb.appendChild(tr);
+});
+
+/* Barras de escenarios: escala común */
+var maxAbs=1108000;
+document.querySelectorAll(".barra-esc").forEach(function(el){
+  var i=el.querySelector("i"), v=+i.dataset.v, cero=el.querySelector(".cero");
+  var zero=60; // % donde queda el cero (las pérdidas son más largas)
+  cero.style.left=zero+"%";
+  var w=Math.abs(v)/maxAbs*zero;
+  if(v>=0){ i.style.left=zero+"%"; i.style.width=Math.max(w,0.6)+"%"; i.style.borderRadius="0 3px 3px 0"; }
+  else { i.style.left=(zero-w)+"%"; i.style.width=Math.max(w,0.6)+"%"; i.style.borderRadius="3px 0 0 3px"; }
+});
+
+/* ---------- Cronograma SVG ---------- */
+var lienzo=document.getElementById("lienzo"), scroller=document.getElementById("scroll"), tip=document.getElementById("tip");
+var conProp=false, G={};
+var NS="http://www.w3.org/2000/svg";
+
+function render(){
+  var ancho=scroller.clientWidth;
+  var movil=ancho<700;
+  var mL=movil?12:20, mR=movil?150:170;
+  var dayW=Math.max(movil?24:0, (ancho-mL-mR)/N);
+  var W=Math.round(mL+mR+dayW*N);
+  var x0=mL;
+  function X(i){ return x0+dayW*(i+0.5); }
+  function XL(i){ return x0+dayW*i; }
+  // carriles
+  var R={y:0,h:54}, T={y:54,h:236}, P={y:290,h:236}, D={y:526,h:170}, M={y:696,h:44};
+  var H=M.y+M.h;
+  G={X:X,XL:XL,dayW:dayW,x0:x0,W:W,H:H,T:T,P:P,D:D};
+
+  // escalas
+  var tMin=3320,tMax=3640, tTop=T.y+56, tBot=T.y+T.h-14;
+  function YT(v){ return tBot-(v-tMin)/(tMax-tMin)*(tBot-tTop); }
+  var pMax=240e6, pTop=P.y+34, pBot=P.y+P.h-48;
+  function YP(v){ return pBot-v/pMax*(pBot-pTop); }
+  var dMax=30000, dTop=D.y+30, dBot=D.y+D.h-48;
+  function YD(v){ return dBot-v/dMax*(dBot-dTop); }
+  G.YT=YT;G.YP=YP;G.YD=YD;
+
+  var s=[];
+  s.push('<svg xmlns="'+NS+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Calendario del 18 de noviembre al 31 de diciembre: tasa del dólar los últimos diez días, saldo proyectado en pesos y en dólares con cada pago y cobro.">');
+  // fondos: fines de semana y festivos
+  for(var i=0;i<N;i++){
+    var wd=dsem(i);
+    if(wd===0||wd===6||FESTIVOS[i]) s.push('<rect x="'+XL(i)+'" y="'+R.y+'" width="'+dayW+'" height="'+(H-R.y)+'" fill="var(--franja)" opacity=".7"/>');
+  }
+  // separadores de carril
+  [T.y,P.y,D.y,M.y].forEach(function(y){ s.push('<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--renglon)"/>'); });
+
+  // regla (cinta)
+  var mesNov=0, mesDic=idx(1,12);
+  s.push(txt(XL(mesNov)+4, 16, "noviembre", 12, 600, "var(--lapiz)","start","wdth 90"));
+  s.push(txt(XL(mesDic)+4, 16, "diciembre", 12, 600, "var(--lapiz)","start","wdth 90"));
+  s.push('<line x1="'+XL(mesDic)+'" x2="'+XL(mesDic)+'" y1="4" y2="'+H+'" stroke="var(--lapiz)" stroke-width="1"/>');
+  for(i=0;i<N;i++){
+    var d=fecha(i).getDate();
+    var clave=(d===15||d===30)&&i>idx(1,12)-1;
+    var finde=dsem(i)===0||dsem(i)===6||FESTIVOS[i];
+    s.push('<line x1="'+XL(i)+'" x2="'+XL(i)+'" y1="'+(R.h-(dsem(i)===1?14:7))+'" y2="'+R.h+'" stroke="var(--lapiz)" stroke-width="1"/>');
+    if(dayW>=17 || d%2===0) s.push(txt(X(i), 38, String(d), clave?13:11.5, clave?750:(finde?400:500), clave?"var(--tinta)":(finde?"var(--lapiz)":"var(--tinta)"), "middle", clave?"wdth 90":"wdth 72"));
+  }
+  // marcas del 15 y 30
+  [idx(15,12), idx(30,12)].forEach(function(i){
+    s.push('<rect x="'+(X(i)-9)+'" y="24" width="18" height="20" rx="3" fill="none" stroke="var(--tinta)" stroke-width="1.5"/>');
+  });
+
+  // ---- Tasa ----
+  s.push(txt(x0+8, T.y+22, "Dólar en pesos", 14, 650, "var(--tinta)","start","wdth 104"));
+  s.push(txt(x0+8, T.y+38, "compra, con la banda de venta debajo", 12, 400, "var(--lapiz)","start"));
+  // ejes
+  [3400,3500,3600].forEach(function(v){
+    s.push('<line x1="'+x0+'" x2="'+X(HOY)+'" y1="'+YT(v)+'" y2="'+YT(v)+'" stroke="var(--renglon)"/>');
+  });
+  // banda compra - venta proveedor
+  var band="M"; for(i=0;i<=HOY;i++) band+=(i?"L":"")+X(i)+","+YT(compra[i]);
+  for(i=HOY;i>=0;i--) band+="L"+X(i)+","+YT(compra[i]*F_PROV);
+  s.push('<path d="'+band+'Z" fill="var(--tinta)" opacity=".09"/>');
+  var dir="M"; for(i=0;i<=HOY;i++) dir+=(i?"L":"")+X(i)+","+YT(compra[i]*F_DIR);
+  s.push('<path d="'+dir+'" fill="none" stroke="var(--lapiz)" stroke-width="1" opacity=".55"/>');
+  var pm="M"; for(i=0;i<=HOY;i++) pm+=(i?"L":"")+X(i)+","+YT(prom7[i]);
+  s.push('<path d="'+pm+'" fill="none" stroke="var(--lapiz)" stroke-width="1.5" stroke-linejoin="round"/>');
+  var cl="M"; for(i=0;i<=HOY;i++) cl+=(i?"L":"")+X(i)+","+YT(compra[i]);
+  s.push('<path d="'+cl+'" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+  // pico
+  var pk=7; s.push(dot(X(pk),YT(compra[pk]),"var(--tinta)"));
+  s.push(txt(X(pk), YT(compra[pk])-10, "pico 3.612", 12, 600, "var(--tinta)","middle"));
+  // gatillo: distancia resaltada
+  s.push('<rect x="'+(X(HOY)-5)+'" y="'+YT(compra[HOY])+'" width="10" height="'+(YT(GATILLO)-YT(compra[HOY]))+'" fill="var(--resaltador)" opacity=".9"/>');
+  s.push('<line x1="'+X(HOY-4)+'" x2="'+X(VUELTA)+'" y1="'+YT(GATILLO)+'" y2="'+YT(GATILLO)+'" stroke="var(--tinta)" stroke-width="1" stroke-dasharray="4 3"/>');
+  s.push(txt(X(HOY)+12, YT(GATILLO)+16, "tu regla compra en 3.499,66 (faltan $19,88)", 12, 500, "var(--tinta)","start"));
+  // promedio etiqueta
+  s.push(txt(X(HOY)+12, YT(PROM_HOY)-2, "promedio 7 días 3.571,08", 12, 400, "var(--lapiz)","start"));
+  // hoy punto
+  s.push(dot(X(HOY),YT(compra[HOY]),"var(--tinta)"));
+  s.push(txt(X(HOY)+12, YT(compra[HOY])+3, "compra hoy 3.519,54", 13, 700, "var(--tinta)","start"));
+  // escenarios: abanico desde venta de hoy hasta el 29/12
+  var gEsc='<g class="esc-tasa">';
+  ESCEN.forEach(function(e){
+    gEsc+='<line x1="'+X(HOY)+'" y1="'+YT(VENTA_HOY)+'" x2="'+X(VUELTA)+'" y2="'+YT(e.v)+'" stroke="var(--lapiz)" stroke-width="1"/>';
+    gEsc+=dot(X(VUELTA),YT(e.v),"var(--lapiz)");
+    gEsc+=txt(X(VUELTA)+10, YT(e.v)+4, e.t.replace("Si ","").replace("igual","igual"), 12, 500, "var(--tinta)","start");
+    gEsc+=txt(X(VUELTA)+10, YT(e.v)+18, e.r, 12, 700, "var(--tinta)","start");
+  });
+  gEsc+='<line x1="'+X(HOY)+'" x2="'+X(VUELTA)+'" y1="'+YT(AVISO)+'" y2="'+YT(AVISO)+'" stroke="var(--limite)" stroke-width="1.5" stroke-dasharray="5 3"/>';
+  gEsc+=txt(X(HOY+12), YT(AVISO)+15, "aviso para volver a pesos ≈ 3.334", 12, 500, "var(--tinta)","start");
+  gEsc+='</g>';
+  s.push(gEsc);
+  s.push(dot(X(HOY),YT(VENTA_HOY),"var(--lapiz)"));
+  s.push(txt(X(HOY)-10, YT(VENTA_HOY)+4, "venta 3.437,11", 12, 500, "var(--lapiz)","end"));
+
+  // ---- Pesos ----
+  var lbX = x0+8;
+  s.push(txt(lbX, P.y+24, "Pesos", 15, 700, "var(--tinta)","start","wdth 104"));
+  s.push(sw(lbX+48, P.y+19, "var(--pesos)"));
+  s.push(txt(lbX, P.y+50, "$184.600.000", 22, 640, "var(--tinta)","start","wdth 96", true));
+  s.push(txt(lbX, P.y+68, "COLt, rinde 14,23 % al año", 12, 400, "var(--lapiz)","start"));
+  // eje cero y referencia
+  s.push('<line x1="'+X(HOY)+'" x2="'+(W-mR+dayW*0.5)+'" y1="'+pBot+'" y2="'+pBot+'" stroke="var(--renglon)"/>');
+  [100e6,200e6].forEach(function(v){ s.push('<line x1="'+(X(HOY)-2)+'" x2="'+XL(N)+'" y1="'+YP(v)+'" y2="'+YP(v)+'" stroke="var(--renglon)"/>'); s.push(txt(X(HOY)-6, YP(v)+4, "$"+(v/1e6)+" M", 11, 400, "var(--lapiz)","end")); });
+  // reserva
+  s.push('<line x1="'+X(HOY)+'" x2="'+XL(N)+'" y1="'+YP(17e6)+'" y2="'+YP(17e6)+'" stroke="var(--limite)" stroke-width="1.5" stroke-dasharray="5 3"/>');
+  s.push(txt(XL(N)+6, YP(17e6)+16, "reserva $17 M", 11.5, 600, "var(--lapiz)","start"));
+  // resaltado: plata quieta (23 M) del 28/11 al 29/12
+  var hl="";
+  for(i=HOY;i<VUELTA;i++){ var a=XL(i)+(i===HOY?dayW/2:0), b2=XL(i+1); hl+='M'+a+','+YP(P0[i])+'H'+b2+'V'+YP(P0[i]-MONTO)+'H'+a+'Z'; }
+  s.push('<path d="'+hl+'" fill="var(--resaltador)" opacity=".8"/>');
+  // fantasma (original) cuando hay propuesta
+  s.push('<path class="curva fantasma-p" d="'+escal(P0,YP,X,XL)+'" fill="none" stroke="var(--pesos)" stroke-width="1.5" opacity="'+(conProp?.35:0)+'"/>');
+  // área + línea
+  s.push('<path class="curva area-p" d="'+escal(conProp?P1:P0,YP,X,XL)+'V'+pBot+'H'+X(HOY)+'Z" fill="var(--pesos)" opacity=".08"/>');
+  s.push('<path class="curva linea-p" d="'+escal(conProp?P1:P0,YP,X,XL)+'" fill="none" stroke="var(--pesos)" stroke-width="2" stroke-linejoin="round"/>');
+  // etiqueta del tramo resaltado
+  var midHL = idx(15,12)+2;
+  s.push(txt(X(idx(2,12)), YP(P0[idx(2,12)]-MONTO)+16, conProp? "$23 M en dólares hasta el 29/12" : "$23 M quietos hasta el 30/12", 12, 650, "var(--tinta)","start", null, false, "lab-hl"));
+  // eventos pesos
+  EVP.forEach(function(e){ s.push(evento(e, P0, YP, pBot, X, false)); });
+  // final
+  var finP = conProp?P1[N-1]:P0[N-1];
+  s.push(dot(XL(N)-1, YP(finP), "var(--pesos)"));
+  s.push(txt(XL(N)+6, YP(finP)-8, cop(finP), 12.5, 700, "var(--tinta)","start", null, false, "fin-p"));
+
+  // ---- Dólares ----
+  s.push(txt(lbX, D.y+24, "Dólares", 15, 700, "var(--tinta)","start","wdth 104"));
+  s.push(sw(lbX+62, D.y+19, "var(--dolares)"));
+  s.push(txt(lbX, D.y+50, "US$ 12.480", 22, 640, "var(--tinta)","start","wdth 96"));
+  s.push(txt(lbX, D.y+68, "USDT, ≈ $43.900.000", 12, 400, "var(--lapiz)","start"));
+  s.push(txt(lbX, D.y+84, "rinde 10 % al año", 12, 400, "var(--lapiz)","start"));
+  s.push('<line x1="'+X(HOY)+'" x2="'+XL(N)+'" y1="'+dBot+'" y2="'+dBot+'" stroke="var(--renglon)"/>');
+  [10000,20000].forEach(function(v){ s.push('<line x1="'+X(HOY)+'" x2="'+XL(N)+'" y1="'+YD(v)+'" y2="'+YD(v)+'" stroke="var(--renglon)"/>'); s.push(txt(X(HOY)-6, YD(v)+4, "US$ "+(v/1000)+" mil", 11, 400, "var(--lapiz)","end")); });
+  var hd="";
+  for(i=HOY;i<VUELTA;i++){ var a2=XL(i)+(i===HOY?dayW/2:0), b3=XL(i+1); hd+='M'+a2+','+YD(D0[i]+USD_PROP)+'H'+b3+'V'+YD(D0[i])+'H'+a2+'Z'; }
+  s.push('<path class="hl-d" d="'+hd+'" fill="var(--resaltador)" opacity="'+(conProp?.8:0)+'"/>');
+  s.push('<path class="curva fantasma-d" d="'+escal(D0,YD,X,XL)+'" fill="none" stroke="var(--dolares)" stroke-width="1.5" opacity="'+(conProp?.35:0)+'"/>');
+  s.push('<path class="curva area-d" d="'+escal(conProp?D1:D0,YD,X,XL)+'V'+dBot+'H'+X(HOY)+'Z" fill="var(--dolares)" opacity=".08"/>');
+  s.push('<path class="curva linea-d" d="'+escal(conProp?D1:D0,YD,X,XL)+'" fill="none" stroke="var(--dolares)" stroke-width="2" stroke-linejoin="round"/>');
+  s.push(evento({i:idx(4,12), n:"Herrajes −US$ 8.200", n2:"Cobro CDMX +US$ 15.000"}, D0, YD, dBot, X, true));
+  if(conProp) s.push(txt(X(idx(6,12)), YD(D1[idx(6,12)])-8, "+US$ 6.535 de la propuesta", 12, 650, "var(--tinta)","start"));
+  var finD = D0[N-1];
+  s.push(dot(XL(N)-1, YD(finD), "var(--dolares)"));
+  s.push(txt(XL(N)+6, YD(finD)-8, usd(finD), 12.5, 700, "var(--tinta)","start"));
+
+  // ---- Pesos mexicanos ----
+  s.push(txt(lbX, M.y+27, "Pesos mexicanos  MX$ 0", 13, 600, "var(--tinta)","start","wdth 100"));
+  s.push(txt(X(HOY)+12, M.y+27, "Sin cobros previstos en esta moneda. MEXt rinde 4,50 % al año.", 12, 400, "var(--lapiz)","start"));
+
+  // hoy
+  s.push('<line x1="'+X(HOY)+'" x2="'+X(HOY)+'" y1="'+(R.h-2)+'" y2="'+H+'" stroke="var(--tinta)" stroke-width="1.5"/>');
+  s.push('<rect x="'+(X(HOY)-17)+'" y="21" width="34" height="23" rx="3" fill="var(--tinta)"/>');
+  s.push(txt(X(HOY), 37, "hoy", 12, 700, "var(--hoja)","middle", null, false, "sin-halo"));
+  // vuelta
+  s.push('<line x1="'+X(VUELTA)+'" x2="'+X(VUELTA)+'" y1="'+T.y+'" y2="'+M.y+'" stroke="var(--resaltador-borde)" stroke-width="1" opacity="'+(conProp?.9:.0)+'" class="lin-vuelta"/>');
+
+  // crosshair + zona de hover
+  s.push('<line id="cruz" x1="0" x2="0" y1="'+R.h+'" y2="'+H+'" stroke="var(--tinta)" stroke-width="1" opacity="0"/>');
+  s.push('<rect class="zona-hover" tabindex="0" aria-label="Recorrer los días con las flechas" x="'+x0+'" y="0" width="'+(dayW*N)+'" height="'+H+'" fill="transparent"/>');
+  s.push('</svg>');
+
+  var old=lienzo.querySelector("svg"); if(old) old.remove();
+  lienzo.insertAdjacentHTML("afterbegin", s.join(""));
+  lienzo.style.width=W+"px";
+  bind();
+}
+
+function escal(arr,Y,X,XL){
+  var d="M"+X(HOY)+","+Y(arr[HOY]);
+  for(var i=HOY+1;i<N;i++){ d+="H"+XL(i)+"V"+Y(arr[i]); }
+  d+="H"+(XL(N)-1);
+  return d;
+}
+function evento(e, arr, Y, base, X, doble){
+  var x=X(e.i)-G.dayW/2, y1=Y(arr[e.i-1]), y2=Y(arr[e.i]);
+  var o='<g>';
+  o+='<line x1="'+x+'" x2="'+x+'" y1="'+Math.min(y1,y2)+'" y2="'+(base+8)+'" stroke="var(--tinta)" stroke-width="1" opacity=".35"/>';
+  var anc = e.i>38 ? "end" : "start", tx = anc==="end" ? x-4 : x+4;
+  if(doble){
+    o+=txt(tx, base+22, e.n, 12, 600, "var(--tinta)", anc);
+    o+=txt(tx, base+38, e.n2, 12, 600, "var(--tinta)", anc);
+  } else {
+    o+=txt(tx, base+22, e.n, 12, 600, "var(--tinta)", anc);
+    o+=txt(tx, base+38, mill(e.m), 12, 500, "var(--lapiz)", anc);
+  }
+  return o+'</g>';
+}
+function txt(x,y,t,size,w,fill,anchor,wdth,prop,cls){
+  return '<text'+(cls?' class="'+cls+'"':'')+' x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+w+'" fill="'+fill+'" text-anchor="'+(anchor||"start")+'"'+(wdth?' style="font-variation-settings:\''+wdth.split(" ")[0]+'\' '+wdth.split(" ")[1]+(prop?';font-variant-numeric:normal':'')+'"':'')+'>'+t+'</text>';
+}
+function dot(x,y,c){ return '<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+c+'" stroke="var(--hoja)" stroke-width="2"/>'; }
+function sw(x,y,c){ return '<rect x="'+x+'" y="'+(y-1)+'" width="14" height="2.5" fill="'+c+'"/>'; }
+
+/* ---------- Interacción ---------- */
+var actual=null;
+function bind(){
+  var z=lienzo.querySelector(".zona-hover");
+  z.addEventListener("pointermove", function(ev){
+    var r=z.getBoundingClientRect(); var i=Math.floor((ev.clientX-r.left)/G.dayW);
+    mostrar(Math.max(0,Math.min(N-1,i)));
+  });
+  z.addEventListener("pointerleave", ocultar);
+  z.addEventListener("focus", function(){ mostrar(actual==null?HOY:actual); });
+  z.addEventListener("blur", ocultar);
+  z.addEventListener("keydown", function(ev){
+    var i=actual==null?HOY:actual;
+    if(ev.key==="ArrowRight"){ i=Math.min(N-1,i+1); }
+    else if(ev.key==="ArrowLeft"){ i=Math.max(0,i-1); }
+    else if(ev.key==="Home"){ i=HOY; }
+    else if(ev.key==="End"){ i=N-1; }
+    else return;
+    ev.preventDefault(); mostrar(i);
+    var x=G.X(i); if(x<scroller.scrollLeft+40||x>scroller.scrollLeft+scroller.clientWidth-40) scroller.scrollLeft=x-scroller.clientWidth/2;
+  });
+}
+function fila(color, valor, etiqueta){
+  var f=document.createElement("div"); f.className="fila";
+  var k=document.createElement("i"); k.className="lk"; k.style.borderColor=color; if(!color) k.style.borderColor="transparent";
+  var b=document.createElement("b"); b.textContent=valor;
+  var s=document.createElement("span"); s.textContent=etiqueta;
+  f.appendChild(k); f.appendChild(b); f.appendChild(s); return f;
+}
+function mostrar(i){
+  actual=i;
+  var cruz=document.getElementById("cruz");
+  cruz.setAttribute("x1",G.X(i)); cruz.setAttribute("x2",G.X(i)); cruz.setAttribute("opacity",".6");
+  tip.textContent="";
+  var d=fecha(i);
+  var h=document.createElement("h3");
+  var tag = i===HOY?" (hoy)": (FESTIVOS[i]?" (festivo)":"");
+  h.textContent=DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+tag;
+  tip.appendChild(h);
+  if(i<=HOY){
+    tip.appendChild(fila("#1D2B36", "$"+tasa(compra[i]), "compra"));
+    tip.appendChild(fila("#55626D", "$"+tasa(compra[i]*F_PROV), "venta vía proveedor"));
+    tip.appendChild(fila("#55626D", "$"+tasa(prom7[i]), "promedio 7 días"));
+  }
+  if(i>=HOY){
+    var P=conProp?P1:P0, D=conProp?D1:D0;
+    tip.appendChild(fila("#2A5FB5", cop(P[i]), "en pesos"));
+    tip.appendChild(fila("#16876B", usd(D[i]), "en dólares"));
+    if(conProp && i<VUELTA) tip.appendChild(fila(null, "", "con la propuesta: $23 M pasados a dólares"));
+    if(conProp && i>=VUELTA) tip.appendChild(fila(null, "", "de vuelta a pesos si el dólar no se mueve"));
+  }
+  var evs=EVP.filter(function(e){return e.i===i;}).map(function(e){return e.n+" "+copS(e.m);})
+    .concat(EVD.filter(function(e){return e.i===i;}).map(function(e){return e.n+" "+usdS(e.m);}));
+  if(i===VUELTA) evs.push("Último día para volver a pesos antes de la prima");
+  if(i===VUELTA && conProp){ evs.push("Si sube a 3.650: $23.853.000"); evs.push("Si queda igual: $22.461.000"); evs.push("Si baja a 3.350: $21.892.000"); }
+  if(FESTIVOS[i]) evs.push(FESTIVOS[i]+": los bancos no operan");
+  if(i<HOY && evs.length===0 && i===7) evs.push("Pico de los últimos 10 días");
+  if(evs.length){ var ev=document.createElement("div"); ev.className="ev"; evs.forEach(function(t,k){ if(k) ev.appendChild(document.createElement("br")); ev.appendChild(document.createTextNode(t)); }); tip.appendChild(ev); }
+  // posición
+  var x=G.X(i), tw=tip.offsetWidth||230;
+  var left = x+14+tw > G.W ? x-14-tw : x+14;
+  tip.style.left=left+"px"; tip.style.top=(G.P.y-30)+"px";
+  tip.classList.add("ver");
+}
+function ocultar(){ tip.classList.remove("ver"); var c=document.getElementById("cruz"); if(c) c.setAttribute("opacity","0"); }
+
+/* Alternar propuesta: actualiza solo lo que cambia para que las curvas se muevan */
+var tg=document.getElementById("toggle");
+function setProp(v){
+  conProp=v; tg.setAttribute("aria-pressed", String(v));
+  var y=window.scrollY, sl=scroller.scrollLeft;
+  // transición de curvas
+  var X=G.X, XL=G.XL;
+  var q=function(c){ return lienzo.querySelector(c); };
+  var Pp=v?P1:P0, Dd=v?D1:D0;
+  var pBot=G.YP(0), dBot=G.YD(0);
+  q(".linea-p").setAttribute("d", escal(Pp,G.YP,X,XL));
+  q(".area-p").setAttribute("d", escal(Pp,G.YP,X,XL)+"V"+pBot+"H"+X(HOY)+"Z");
+  q(".linea-d").setAttribute("d", escal(Dd,G.YD,X,XL));
+  q(".area-d").setAttribute("d", escal(Dd,G.YD,X,XL)+"V"+dBot+"H"+X(HOY)+"Z");
+  q(".fantasma-p").setAttribute("opacity", v?.35:0);
+  q(".fantasma-d").setAttribute("opacity", v?.35:0);
+  q(".hl-d").setAttribute("opacity", v?.8:0);
+    q(".lin-vuelta").setAttribute("opacity", v?.9:0);
+  q(".lab-hl").textContent = v? "$23 M en dólares hasta el 29/12" : "$23 M quietos hasta el 30/12";
+  var fin=v?P1[N-1]:P0[N-1]; var fp=q(".fin-p"); fp.textContent=cop(fin);
+  // etiquetas que dependen del estado: re-render tras la transición
+  clearTimeout(setProp.t); setProp.t=setTimeout(function(){ render(); scroller.scrollLeft=sl; }, 650);
+}
+tg.addEventListener("click", function(){ setProp(!conProp); });
+document.getElementById("ver-crono").addEventListener("click", function(){
+  if(!conProp) setProp(true);
+  document.querySelector(".crono").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"start"});
+});
+
+render();
+if(scroller.clientWidth<700) scroller.scrollLeft=G.X(HOY)-28;
+var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt=setTimeout(render,120); });
+if(location.hash==="#propuesta-activa") setProp(true);
+})();
+</script>
+</body>
+</html>

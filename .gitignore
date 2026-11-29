@@ -1,20 +1,20 @@
-# audio intermedio del generador de video (se regenera con narrate.py)
-video/*/audio/
-video/*/words.json
-video/*/narration.log
-video/*/narration.out
-
-# cuadros sueltos de revisión
-video/definitivos/*.png
-
-node_modules/
 .DS_Store
 .env
 .env.*
 
-# ledger local
-reparto.db
-datos/
+# frontend
+node_modules/
+frontend/dist/
 
-# originales en 1080p: pesados, se quedan en local
-video/definitivos/originales/
+# backend
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+*.sqlite3
+.belo-token.json
+*.db-shm
+*.db-wal
+.kairo-secreto
+!.env.example

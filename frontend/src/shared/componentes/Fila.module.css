@@ -1,0 +1,20 @@
+.filas { list-style: none; margin: 0; padding: 0; }
+.fila { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.dia { width: 34px; font-weight: 700; font-size: 15px; flex: none; }
+.que { flex: 1; min-width: 0; }
+.que b { display: block; font-weight: 600; font-size: 14.5px; }
+.que span { font-size: 12.5px; color: var(--txt-2); }
+.que span.av { color: var(--ambar-osc); }
+.val { font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.val small { display: block; text-align: right; font-weight: 400; font-size: 12px; color: var(--txt-2); }
+
+.item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 12px; border-radius: var(--r-fila); transition: background .15s; }
+.item:hover, .sel { background: var(--suave); }
+.ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+.itemTxt { flex: 1; min-width: 0; }
+.itemTit { display: block; font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+.itemEst { display: block; margin-top: 2px; font-size: 13.5px; color: var(--txt-2); }
+.morado { color: var(--morado); font-weight: 600; }
+.ok { color: var(--menta-osc); font-weight: 600; }
+.flecha { flex: none; color: var(--txt-3); }
+@media (min-width: 1024px) { .item { padding: 14px 8px; } }

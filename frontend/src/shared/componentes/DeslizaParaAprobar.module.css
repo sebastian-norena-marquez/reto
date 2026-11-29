@@ -1,0 +1,31 @@
+.raiz { display: block; }
+.cotiz { display: flex; align-items: center; gap: 12px; }
+.q { flex: 1; font-size: 15px; font-weight: 600; }
+.q span { display: block; font-size: 12.5px; font-weight: 400; color: var(--txt-2); }
+.renovada .q { animation: destello .9s; }
+@keyframes destello { 0% { color: var(--menta-osc); } 100% { color: var(--txt); } }
+
+.reloj { position: relative; width: 40px; height: 40px; flex: none; }
+.reloj svg { transform: rotate(-90deg); }
+.reloj svg circle:last-child { transition: stroke-dashoffset .9s linear; }
+.reloj span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+
+.desliza {
+  position: relative; margin-top: 14px; height: 62px; border-radius: 99px;
+  background: var(--pista); overflow: hidden; user-select: none; touch-action: none;
+}
+.relleno { position: absolute; inset: 0 auto 0 0; width: 62px; background: var(--morado); opacity: .16; border-radius: 99px; }
+.rotulo {
+  position: absolute; inset: 0; display: grid; place-items: center; padding-left: 54px;
+  font-weight: 600; color: var(--morado); font-size: 16px; pointer-events: none;
+}
+.perilla {
+  position: absolute; left: 4px; top: 4px; width: 54px; height: 54px; border-radius: 50%;
+  background: var(--morado); display: grid; place-items: center; cursor: grab; touch-action: none;
+}
+.perilla:focus-visible { border-radius: 50%; }
+.perilla:active { cursor: grabbing; }
+.vuelve .perilla, .vuelve .relleno { transition: all .35s var(--curva); }
+.apagado { opacity: .55; }
+.apagado .perilla { cursor: not-allowed; }
+.nota { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: var(--txt-2); }

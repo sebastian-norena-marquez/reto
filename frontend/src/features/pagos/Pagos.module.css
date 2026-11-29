@@ -1,0 +1,31 @@
+.mon { margin-top: 26px; }
+.monCab { display: flex; align-items: baseline; gap: 10px; }
+.monCab b { font-weight: 600; font-size: 15px; }
+.monCab small { font-size: 12.5px; color: var(--txt-2); }
+.monCab > span { margin-left: auto; font-weight: 600; }
+.monNota { margin: 4px 0 0; font-size: 13px; color: var(--txt-2); }
+.seg { display: flex; gap: 2px; height: 10px; margin-top: 10px; border-radius: 99px; overflow: hidden; }
+.seg span { display: block; height: 100%; }
+.ley { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--txt-2); }
+.ley i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.ley b { color: var(--txt); font-weight: 600; }
+.esqBarra { height: 10px; border-radius: 99px; background: var(--suave); margin-top: 36px; }
+
+.filas { list-style: none; margin: 0; padding: 0; }
+.pago { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border-radius: 12px; }
+.pago:hover .que b { color: var(--morado); }
+.pago:disabled { cursor: default; }
+.dia { width: 34px; font-weight: 700; font-size: 15px; flex: none; }
+.dia small { display: block; font-weight: 500; font-size: 11px; color: var(--txt-2); }
+.que { flex: 1; min-width: 0; }
+.que b { display: block; font-weight: 600; font-size: 14.5px; }
+.que > span { font-size: 12.5px; color: var(--txt-2); }
+.repite { vertical-align: -1px; color: var(--txt-3); }
+.ok { color: var(--menta-osc) !important; font-weight: 600; }
+.av { color: var(--ambar-osc) !important; }
+.av svg { vertical-align: -2px; }
+.val { font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+
+.agregar { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 0; margin-top: 4px; font-weight: 600; color: var(--morado); }
+.agregar + .agregar { margin-top: 0; }
+.masIc { width: 30px; height: 30px; border-radius: 50%; background: var(--pista); display: grid; place-items: center; }

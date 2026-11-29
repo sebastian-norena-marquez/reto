@@ -1,0 +1,20 @@
+.form { margin-top: 8px; }
+.lbl { display: block; margin: 20px 0 7px; font-size: 13px; color: var(--txt-2); }
+.inp { display: block; width: 100%; height: 52px; border: 0; border-radius: 14px; background: var(--suave); padding: 0 16px; font: inherit; font-size: 16px; color: var(--txt); }
+.inp::placeholder { color: var(--txt-3); }
+.inp:focus-visible { outline: 3px solid var(--morado); outline-offset: 0; }
+.montoFila { display: flex; gap: 8px; align-items: stretch; }
+.montoFila .inp { flex: 1; min-width: 0; font-weight: 600; }
+.mini { flex: none; }
+.mini button { padding: 9px 10px; font-size: 13px; }
+.err { margin: 14px 0 0; font-size: 14px; color: var(--ambar-osc); }
+.impacto { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--txt-2); }
+.impacto > span { white-space: nowrap; }
+.impacto b { text-align: right; color: var(--txt); font-weight: 600; font-size: 15px; }
+.impacto small { display: block; font-weight: 400; font-size: 12.5px; color: var(--txt-2); }
+.ahora { color: var(--morado); }
+.impEst { margin: 4px 0 0; font-size: 13.5px; }
+.ok { color: var(--menta-osc); font-weight: 600; }
+.av { color: var(--ambar-osc); }
+.neutro { color: var(--txt-2); }
+.guardar { margin-top: 14px; }

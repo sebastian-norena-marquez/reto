@@ -1,0 +1,45 @@
+.hero { display: block; width: 100%; background: var(--morado); color: #fff; padding: 14px 24px 32px; border-radius: 0 0 var(--r-hoja) var(--r-hoja); }
+.heroEnlace { display: block; border-radius: 16px; }
+.heroEnlace:focus-visible { outline-color: #fff; outline-offset: 4px; }
+.marca { display: flex; align-items: center; height: 44px; }
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+.belo { margin-left: auto; color: var(--hero-belo); }
+.saldoEt { display: block; margin: 28px 0 0; color: var(--hero-sub); font-size: 14px; }
+.saldo { display: block; font-family: var(--f-cifra); font-weight: 700; font-size: 72px; line-height: .95; margin: 4px 0 0; }
+.estado { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; font-weight: 500; min-height: 21px; }
+.esqueleto { width: 78%; height: 62px; border-radius: 14px; background: rgba(255,255,255,.16); margin-top: 8px; }
+.esqLinea { width: 200px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.16); }
+
+.tasa { display: flex; align-items: center; gap: 16px; width: 100%; padding: 28px 24px 8px; }
+.tasaEt { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--txt-2); }
+.vig { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.tasaValor { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.025em; margin-top: 2px; line-height: 1.15; }
+.tasaCtx { font-size: 14px; color: var(--txt-2); }
+.tasa svg { margin-left: auto; }
+
+.feed { list-style: none; margin: 20px 0 0; padding: 0 12px; }
+.errorHoy { padding: 24px; }
+.preguntar {
+  display: inline-flex; align-items: center; gap: 8px; margin: 10px 24px 0; padding: 9px 14px; border-radius: 99px;
+  background: var(--suave); color: var(--morado); font-weight: 600; font-size: 14px;
+}
+.preguntar:hover, .preguntar[aria-current="true"] { background: var(--pista); }
+.preguntar:focus-visible { border-radius: 99px; }
+
+.offTit { margin: 30px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.offTxt { margin: 8px 0 0; color: var(--hero-sub); font-size: 15px; max-width: 30ch; }
+.btnBlanco { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 24px; margin-top: 22px; border-radius: 99px; background: #fff; color: var(--morado); font-weight: 600; font-size: 15.5px; }
+.btnBlanco:focus-visible { outline-color: #fff; border-radius: 99px; }
+.offNota { padding: 28px 24px 0; color: var(--txt-2); font-size: 14.5px; max-width: 36ch; }
+
+@media (max-width: 360px) { .saldo { font-size: 60px; } }
+
+@media (min-width: 1024px) {
+  .hero { border-radius: var(--r-hoja); padding: 28px 28px 30px; }
+  .marca { display: none; }
+  .saldoEt { margin-top: 0; }
+  .offTit { margin-top: 0; }
+  .tasa { padding: 32px 8px 8px; }
+  .feed { padding: 0; }
+  .preguntar { margin-left: 8px; }
+}

@@ -1,0 +1,64 @@
+/* Ajustes (prototipo: .aj, .aj-cab, .paso-num, .txt-btn) */
+.aj { padding: 16px 0; }
+.cab { display: flex; align-items: center; gap: 12px; }
+.segunda { margin-top: 16px; }
+.que { flex: 1; min-width: 0; }
+.que b { display: block; font-weight: 600; font-size: 15px; }
+.que span { display: block; font-size: 12.5px; color: var(--txt-2); }
+.segm { margin-top: 12px; }
+.txtBtn { flex: none; font-weight: 600; font-size: 14px; color: var(--txt-2); padding: 8px 0 8px 8px; }
+.txtBtn:disabled { opacity: .6; cursor: progress; }
+.morado { color: var(--morado); }
+.pasoNum { display: flex; align-items: center; gap: 8px; margin-top: 12px; background: var(--suave); border-radius: 18px; padding: 8px; }
+.pasoNum button {
+  width: 44px; height: 44px; border-radius: 50%; background: #fff; font-size: 22px; display: grid; place-items: center;
+  text-align: center; color: var(--morado); box-shadow: 0 1px 3px rgba(23, 11, 77, .12);
+}
+.pasoNum button:focus-visible { border-radius: 50%; }
+.pasoNum button:disabled { opacity: .5; }
+.valor { flex: 1; text-align: center; font-size: 18px; font-weight: 700; }
+
+.fila { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-radius: 12px; }
+.fila:hover b { color: var(--morado); }
+.flecha { flex: none; color: var(--txt-3); }
+
+/* Conecta tu IA / Enlaza tu IA a Kairo */
+.opciones { margin-top: 18px; }
+.opcion { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 13px 0; }
+.radio { width: 22px; height: 22px; border-radius: 50%; flex: none; margin-top: 1px; box-shadow: inset 0 0 0 2px var(--txt-3); }
+.opcion[aria-checked="true"] .radio { box-shadow: inset 0 0 0 7px var(--morado); }
+.opcion:disabled { cursor: progress; }
+.etiqueta { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--pista); color: var(--morado); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
+.clave { margin: 4px 0 0 34px; }
+.inp {
+  display: block; width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--suave); padding: 0 16px;
+  font: inherit; font-size: 15px; color: var(--txt);
+}
+.inp::placeholder { color: var(--txt-3); }
+.inp:focus-visible { outline: 3px solid var(--morado); outline-offset: 0; }
+.err { margin: 10px 0 0; font-size: 14px; color: var(--ambar-osc); }
+.nota { margin: 10px 0 0; font-size: 12.5px; color: var(--txt-2); }
+.ok { color: var(--menta-osc); font-weight: 600; }
+
+.dato { margin-top: 18px; }
+.dato > small { display: block; font-size: 12.5px; color: var(--txt-2); margin-bottom: 6px; }
+.copiable { display: flex; align-items: center; gap: 8px; background: var(--suave); border-radius: 14px; padding: 6px 6px 6px 14px; }
+.copiable code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.copiar { flex: none; padding: 8px 12px; border-radius: 10px; background: #fff; font-weight: 600; font-size: 13px; color: var(--morado); box-shadow: 0 1px 3px rgba(23, 11, 77, .12); }
+.copiar:focus-visible { border-radius: 10px; }
+.bloque { position: relative; background: var(--suave); border-radius: 14px; }
+.bloque pre { margin: 0; padding: 14px 14px 14px; overflow-x: auto; font-size: 12px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bloque .copiar { position: absolute; top: 8px; right: 8px; }
+.token { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--pista); font-size: 13.5px; }
+.token b { display: block; margin-bottom: 8px; }
+.token .copiable { background: #fff; }
+.btn2 { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 99px; background: var(--morado); color: #fff; font-weight: 600; font-size: 14.5px; }
+.btn2:focus-visible { border-radius: 99px; }
+.btn2:disabled { opacity: .6; cursor: progress; }
+.herramientas { margin-top: 6px; }
+.herramientas li { padding: 7px 0; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+.herramientas li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--txt-3); flex: none; }
+.soloLectura { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
+.soloLectura svg { flex: none; }
+.pestanas { margin-top: 18px; }
+.que .etiqueta { display: inline-block; }

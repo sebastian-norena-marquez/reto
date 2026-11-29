@@ -1,0 +1,42 @@
+/* Tokens extraídos de prototipos/ronda-3/kairo-minimal (ver DISENO.md). */
+:root {
+  /* color */
+  --morado: #5b2fe0;
+  --indigo: #170b33;
+  --menta: #00e5a0;          /* solo lo positivo */
+  --menta-osc: #007a55;      /* texto positivo */
+  --menta-graf: #00b37e;     /* umbrales y activaciones en gráficas */
+  --txt: #170b33;
+  --txt-2: #6e6887;
+  --txt-3: #9c97ae;
+  --linea: #eeebf6;
+  --suave: #f6f4fc;
+  --pista: #eee9fd;
+  --lavanda: #c9bdf5;        /* reserva en la barra de pagos */
+  --ambar-osc: #9c6200;      /* solo el icono de riesgo */
+  --coral: #e8603c;          /* solo en gráficas: pérdida */
+  --coral-osc: #b5401f;
+  --azul: #0099ff;           /* solo en gráficas: serie de venta */
+  --hero-sub: #d6ccff;
+  --hero-belo: #e7e3f7;
+  --fondo: #ffffff;
+  --fondo-escritorio: #f9f8fc;
+  --rejilla: #f3f1f9;
+  --velo: rgba(23, 11, 51, 0.42);
+
+  /* tipografía */
+  --f-txt: "Inter", system-ui, sans-serif;
+  --f-cifra: "Sofia Sans Extra Condensed", "Inter", sans-serif;
+
+  /* forma y sombra */
+  --r-hoja: 28px;
+  --r-fila: 18px;
+  --sombra-boton: 0 1px 3px rgba(23, 11, 77, 0.14);
+  --sombra-hoja: 0 -16px 48px rgba(23, 11, 77, 0.25);
+  --curva: cubic-bezier(0.2, 0.85, 0.25, 1);
+
+  /* layout */
+  --ancho-lista: 400px;
+  --ancho-detalle: 520px;
+  --alto-tabs: 72px;
+}

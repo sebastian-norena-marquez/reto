@@ -1,0 +1,34 @@
+.etEjemplos { margin: 22px 0 2px; font-size: 13px; color: var(--txt-2); }
+.ejemplos li button {
+  display: block; width: 100%; padding: 12px 0; font-size: 15px; font-weight: 500; color: var(--morado);
+  border-radius: 10px;
+}
+.ejemplos li + li button { box-shadow: 0 -1px 0 var(--linea); }
+
+.chat { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.usuario {
+  align-self: flex-end; max-width: 85%; background: var(--suave); border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px; font-size: 15px;
+}
+.kairo { max-width: 100%; font-size: 15px; line-height: 1.5; }
+.kairo p { margin: 0; white-space: pre-wrap; }
+.kairo .fuentes { margin-top: 6px; font-size: 12px; color: var(--txt-3); white-space: normal; }
+.fallo { color: var(--ambar-osc); }
+
+.pensando { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--txt-2); }
+.puntos { display: inline-flex; gap: 4px; }
+.puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--morado); opacity: .25; animation: late 1.2s infinite; }
+.puntos i:nth-child(2) { animation-delay: .2s; }
+.puntos i:nth-child(3) { animation-delay: .4s; }
+@keyframes late { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+.campo { position: relative; }
+.campo textarea {
+  display: block; width: 100%; border: 0; resize: none; background: var(--suave); border-radius: 18px;
+  padding: 14px 60px 14px 16px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--txt); min-height: 52px;
+}
+.campo textarea::placeholder { color: var(--txt-3); }
+.campo textarea:focus-visible { outline: 3px solid var(--morado); outline-offset: 0; }
+.enviar { position: absolute; right: 8px; bottom: 6px; width: 40px; height: 40px; border-radius: 50%; background: var(--morado); display: grid; place-items: center; }
+.enviar:focus-visible { border-radius: 50%; }
+.enviar:disabled { opacity: .4; }
