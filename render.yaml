@@ -19,7 +19,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://kairo-api.onrender.com/api/*
+        destination: https://kairo-api-3uaf.onrender.com/api/*
       # la app enruta del lado del cliente: lo que no sea un archivo va al index
       - type: rewrite
         source: /*
