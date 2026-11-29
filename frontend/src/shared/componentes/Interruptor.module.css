@@ -1,0 +1,9 @@
+.interruptor { width: 48px; height: 28px; border-radius: 99px; background: var(--linea); position: relative; flex: none; transition: background .2s; }
+.interruptor::after {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(23, 11, 51, .25); transition: transform .2s;
+}
+.interruptor[aria-checked="true"] { background: var(--morado); }
+.interruptor[aria-checked="true"]::after { transform: translateX(20px); }
+.interruptor:focus-visible { border-radius: 99px; }
+.interruptor:disabled { opacity: .5; cursor: progress; }

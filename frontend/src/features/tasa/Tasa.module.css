@@ -1,0 +1,15 @@
+.valor { font-size: 40px; font-weight: 700; letter-spacing: -.025em; margin: 14px 0 0; line-height: 1.1; }
+.rango { margin-top: 18px; }
+.esqGraf { height: 250px; border-radius: 18px; background: var(--suave); margin-top: 24px; }
+.tabla { margin-top: 10px; font-size: 13px; }
+.tabla summary { cursor: pointer; font-weight: 600; color: var(--morado); padding: 4px 0; }
+.tabla table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.tabla td, .tabla th { padding: 6px 4px; text-align: right; font-weight: 500; }
+.tabla th:first-child, .tabla td:first-child { text-align: left; }
+.tabla th { color: var(--txt-2); }
+.via { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.viaN { flex: 1; display: flex; align-items: center; }
+.via b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.peor { color: var(--txt-2); }
+.mejor { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--menta-osc); margin-left: 8px; }
+.fuente { margin-top: 18px; font-size: 12.5px; color: var(--txt-3); }

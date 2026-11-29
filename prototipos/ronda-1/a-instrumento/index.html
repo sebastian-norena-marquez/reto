@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiel, tesorería</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  /* base */
+  --papel:#F3F5F1;      /* fondo: papel de registro, frío */
+  --esfera:#FCFDFB;     /* carátula del instrumento */
+  --tinta:#17263B;      /* texto y aguja */
+  --grafito:#566271;    /* texto secundario */
+  --reticula:#D9DFDA;   /* rejilla, filetes */
+  --reticula-fuerte:#B9C2BD;
+  --laton:#B5871A;      /* banda de costo, acentos del instrumento */
+  --laton-texto:#7A5A0C;
+  --laton-lavado:rgba(181,135,26,.16);
+  --laton-lavado-2:rgba(181,135,26,.07);
+  /* datos */
+  --compra:#2C5E9E;
+  --compra-lavado:rgba(44,94,158,.08);
+  --gana:#1A8A5E;
+  --pierde:#C4442C;
+  --reserva:#8C97A3;
+  --foco:#2C5E9E;
+
+  --sans:"Barlow", system-ui, sans-serif;
+  --cond:"Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 16px/1.5 var(--sans);}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:3px}
+.envoltura{max-width:1360px;margin:0 auto;padding:0 40px}
+
+/* ——— barra superior ——— */
+.barra{display:flex;align-items:center;gap:32px;padding:18px 0 16px;border-bottom:1px solid var(--reticula)}
+.marca{display:flex;align-items:center;gap:10px;font:600 20px/1 var(--cond);letter-spacing:.01em;text-decoration:none}
+.marca svg{display:block}
+.empresa{color:var(--grafito);font-size:15px;padding-left:16px;border-left:1px solid var(--reticula-fuerte)}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{font:500 15px/1 var(--sans);text-decoration:none;color:var(--grafito);padding:9px 12px;border-radius:6px}
+.nav a:hover{color:var(--tinta);background:rgba(23,38,59,.05)}
+.nav a[aria-current="page"]{color:var(--tinta);box-shadow:inset 0 -2px 0 var(--tinta);border-radius:0}
+
+/* ——— respuesta ——— */
+.respuesta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end;padding:44px 0 28px}
+.respuesta h1{margin:0;font:500 38px/1.18 var(--sans);letter-spacing:-.012em;max-width:30ch;text-wrap:balance}
+.respuesta p{margin:14px 0 0;font-size:18px;color:var(--grafito);max-width:62ch}
+.respuesta .cifra{color:var(--tinta);font-weight:600;white-space:nowrap}
+.hora{font:400 14px/1.4 var(--sans);color:var(--grafito);text-align:right;white-space:nowrap}
+.hora strong{display:block;color:var(--tinta);font:500 15px/1.4 var(--sans)}
+.pulso{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gana);margin-right:6px;vertical-align:1px}
+
+/* ——— el instrumento ——— */
+.instrumento{background:var(--esfera);border:2px solid var(--tinta);border-radius:14px;position:relative}
+.instrumento-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;padding:18px 24px 6px}
+.instrumento-cab h2{margin:0;font:600 19px/1.3 var(--sans)}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--grafito)}
+.leyenda li{display:flex;align-items:center;gap:8px}
+.k-linea{width:18px;height:0;border-top:2px solid var(--compra)}
+.k-banda{width:18px;height:10px;background:var(--laton-lavado);border-top:1.5px solid var(--laton);border-radius:1px}
+.k-prom{width:18px;height:0;border-top:1px solid var(--tinta)}
+.k-regla{width:18px;height:0;border-top:1.5px dashed var(--tinta)}
+.tabla-btn{margin-left:auto;font:500 14px/1 var(--sans);color:var(--tinta);background:none;border:1px solid var(--reticula-fuerte);border-radius:6px;padding:8px 12px;cursor:pointer}
+.tabla-btn:hover{border-color:var(--tinta)}
+.lienzo{position:relative;padding:0 8px 0 24px;touch-action:pan-y}
+.lienzo svg{display:block;width:100%;overflow:visible}
+.lienzo svg text{font-family:var(--cond);font-variant-numeric:tabular-nums;fill:var(--grafito)}
+.lienzo svg text.halo{paint-order:stroke;stroke:#FCFDFB;stroke-width:4px;stroke-linejoin:round}
+.lienzo svg .t-fuerte{fill:var(--tinta);font-weight:600}
+.lienzo svg .t-media{fill:var(--tinta);font-weight:500}
+.lienzo svg .t-laton{fill:var(--laton-texto);font-weight:500}
+.tip{position:absolute;pointer-events:none;background:var(--tinta);color:#F3F5F1;border-radius:8px;padding:10px 12px;font:400 13px/1.35 var(--sans);min-width:196px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3}
+.tip.ver{opacity:1;transform:none}
+.tip .cuando{color:#B8C2CE;margin-bottom:6px}
+.tip .fila{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.tip .fila b{font:600 15px/1.35 var(--cond);min-width:62px}
+.tip .fila i{display:inline-block;width:12px;height:0;border-top:2px solid}
+.tip .pie{margin-top:6px;padding-top:6px;border-top:1px solid rgba(243,245,241,.18);color:#D8DEE5}
+
+.lecturas{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;border-top:1px solid var(--reticula);margin-top:4px}
+.lectura{padding:16px 24px 20px;border-left:1px solid var(--reticula)}
+.lectura:first-child{border-left:0}
+.lectura .nombre{font-size:14px;color:var(--grafito)}
+.lectura .valor{font:500 30px/1.15 var(--cond);margin-top:4px;letter-spacing:-.005em}
+.lectura .valor small{font:400 15px var(--sans);color:var(--grafito);margin-left:4px}
+.lectura .nota{font-size:14px;color:var(--grafito);margin-top:2px}
+.lectura.principal .valor{font-size:46px;font-weight:600;line-height:1.05}
+.lectura .nota b{color:var(--tinta);font-weight:600}
+
+.tabla-vista{display:none;padding:0 24px 20px;overflow-x:auto}
+.tabla-vista.ver{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--reticula);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--grafito)}
+
+/* ——— debajo del instrumento ——— */
+.abajo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;padding:44px 0 64px}
+.abajo h2{margin:0 0 4px;font:600 22px/1.25 var(--sans)}
+.sub{margin:0 0 22px;color:var(--grafito);font-size:15px}
+
+.moneda{padding:18px 0 20px;border-top:1px solid var(--reticula)}
+.moneda:first-of-type{border-top:2px solid var(--tinta)}
+.moneda-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.moneda-cab h3{margin:0;font:600 17px/1.3 var(--sans)}
+.moneda-cab .saldo{font:600 24px/1.2 var(--cond)}
+.rinde{font-size:14px;color:var(--grafito);margin:2px 0 12px}
+.estado{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.estado::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gana)}
+.estado.neutro::before{background:var(--reserva)}
+.seg{display:flex;gap:2px;height:28px;margin:6px 0 8px}
+.seg div{border-radius:4px;display:flex;align-items:center;padding:0 8px;font:600 13px/1 var(--cond);color:#fff;white-space:nowrap;overflow:hidden;min-width:0;cursor:default}
+.seg .s-pagos{background:var(--tinta)}
+.seg .s-reserva{background:var(--reserva);color:#fff}
+.seg .s-libre{background:var(--compra)}
+.seg-ley{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 12px;padding:0;list-style:none;font-size:14px;color:var(--grafito)}
+.seg-ley li{display:flex;align-items:center;gap:7px}
+.seg-ley i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.seg-ley b{color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums}
+.pagos{list-style:none;margin:0;padding:0;font-size:15px}
+.pagos li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;padding:5px 0;align-items:baseline}
+.pagos .f{color:var(--grafito);font-variant-numeric:tabular-nums}
+.pagos .m{font-variant-numeric:tabular-nums;text-align:right}
+.pagos li.fuera{color:var(--grafito)}
+.pagos li.entra .m::before{content:"+ "}
+.medidor{height:8px;border-radius:4px;background:rgba(44,94,158,.16);position:relative;margin:8px 0 10px;overflow:hidden}
+.medidor span{position:absolute;left:0;top:0;bottom:0;background:var(--compra);border-radius:4px}
+.nota-chica{font-size:14px;color:var(--grafito);margin:10px 0 0;max-width:52ch}
+
+/* propuesta */
+.propuesta{background:var(--esfera);border-radius:4px 14px 14px 4px;border-left:6px solid var(--laton);padding:26px 30px 28px;box-shadow:0 1px 0 var(--reticula-fuerte)}
+.espera{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--laton-texto);background:var(--laton-lavado-2);border:1px solid rgba(181,135,26,.35);padding:5px 10px;border-radius:20px}
+.espera svg{flex:none}
+.propuesta h3{margin:14px 0 6px;font:600 30px/1.15 var(--sans);letter-spacing:-.01em}
+.propuesta .porque{margin:0 0 4px;font-size:17px;max-width:60ch}
+.propuesta .porque + p{margin:0;color:var(--grafito);font-size:15px;max-width:60ch}
+.escenarios{margin:22px 0 0;border-top:1px solid var(--reticula)}
+.esc-cab{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--grafito);padding:12px 0 6px}
+.esc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 112px;align-items:center;gap:16px;padding:9px 6px;margin:0 -6px;border-radius:6px;cursor:default;outline-offset:0}
+.esc:hover,.esc:focus-visible,.esc.activo{background:rgba(23,38,59,.045)}
+.esc .que{font-size:15px;line-height:1.3}
+.esc .que small{display:block;color:var(--grafito);font-size:13px;font-variant-numeric:tabular-nums}
+.esc .barra-esc{position:relative;height:22px}
+.esc .barra-esc::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--reticula-fuerte)}
+.esc .barra-esc span{position:absolute;top:4px;height:14px}
+.esc .barra-esc .pos{left:50%;background:var(--gana);border-radius:0 4px 4px 0}
+.esc .barra-esc .neg{right:50%;background:var(--pierde);border-radius:4px 0 0 4px}
+.esc .cuanto{font:600 18px/1.2 var(--cond);text-align:right;font-variant-numeric:tabular-nums}
+.riesgo{display:flex;gap:12px;margin:18px 0 0;padding:14px 16px;background:rgba(196,68,44,.06);border-radius:8px;font-size:15px}
+.riesgo svg{flex:none;margin-top:3px}
+.riesgo p{margin:0}
+.via{margin:12px 0 0;font-size:15px;color:var(--grafito)}
+.via b{color:var(--tinta);font-weight:600}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.btn{font:600 16px/1 var(--sans);border-radius:8px;padding:13px 18px;cursor:pointer;border:1.5px solid var(--tinta)}
+.btn-1{background:var(--tinta);color:var(--esfera)}
+.btn-1:hover{background:#24395A}
+.btn-2{background:transparent;color:var(--tinta)}
+.btn-2:hover{background:rgba(23,38,59,.06)}
+.confirma{font-size:14px;color:var(--grafito);margin:12px 0 0}
+.aviso-ok{font-size:14px;color:var(--gana);font-weight:500;min-height:1.4em;margin:8px 0 0}
+
+/* ——— responsivo ——— */
+@media (max-width:1100px){
+  .abajo{grid-template-columns:1fr;gap:44px}
+  .lecturas{grid-template-columns:1fr 1fr}
+  .lectura:nth-child(3){border-left:0}
+  .lectura:nth-child(n+3){border-top:1px solid var(--reticula)}
+}
+@media (max-width:760px){
+  .envoltura{padding:0 16px}
+  .barra{flex-wrap:wrap;gap:10px 16px;padding:14px 0 0}
+  .empresa{font-size:14px}
+  .nav{margin:0 -16px;padding:0 10px;width:calc(100% + 32px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .nav a{padding:12px 8px;font-size:14px;white-space:nowrap}
+  .respuesta{grid-template-columns:1fr;gap:14px;padding:26px 0 20px}
+  .respuesta h1{font-size:27px}
+  .respuesta p{font-size:16px}
+  .hora{text-align:left}
+  .instrumento{border-radius:12px}
+  .instrumento-cab{padding:14px 14px 4px}
+  .instrumento-cab h2{font-size:17px}
+  .tabla-btn{margin-left:0}
+  .lienzo{padding:0 4px 0 12px}
+  .lectura{padding:12px 14px 14px}
+  .lectura .valor{font-size:24px}
+  .lectura.principal .valor{font-size:34px}
+  .tabla-vista{padding:0 14px 16px}
+  .propuesta{padding:20px 18px 22px}
+  .propuesta h3{font-size:25px}
+  .esc{grid-template-columns:1fr 92px;gap:6px 12px}
+  .esc .barra-esc{grid-column:1 / -1;grid-row:2}
+  .abajo{padding:36px 0 48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+<header class="barra">
+  <a class="marca" href="#" aria-label="Fiel, inicio">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#17263B" stroke-width="2"/><path d="M13 13 L19.5 6.5" stroke="#17263B" stroke-width="2.2" stroke-linecap="round"/><circle cx="13" cy="13" r="2.4" fill="#B5871A"/><path d="M5 17.5h2.2M18.8 17.5H21M13 4v2" stroke="#17263B" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Fiel
+  </a>
+  <span class="empresa">Talleres Quimbaya SAS</span>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#" aria-current="page">Hoy</a>
+    <a href="#">Tasa</a>
+    <a href="#">Propuesta</a>
+    <a href="#">Pagos</a>
+    <a href="#">Reglas</a>
+    <a href="#">Prueba histórica</a>
+  </nav>
+</header>
+
+<main>
+<section class="respuesta" aria-labelledby="resp">
+  <div>
+    <h1 id="resp">Tus pagos de los próximos 30 días están cubiertos. Hoy no hay nada que te convenga mover.</h1>
+    <p>El dólar está <span class="cifra">1,44 %</span> por debajo de su promedio de 7 días y tu regla pide <span class="cifra">2 %</span> para sugerirte comprar. Si la compra baja de <span class="cifra">3.499,58</span>, el agente te propone convertir <span class="cifra">$23.000.000</span>.</p>
+  </div>
+  <div class="hora"><strong><span class="pulso" aria-hidden="true"></span>Sábado 28 de noviembre, 10:12 a. m.</strong>El agente revisa la tasa cada 20 minutos</div>
+</section>
+
+<section class="instrumento" aria-labelledby="inst-titulo">
+  <div class="instrumento-cab">
+    <h2 id="inst-titulo">Dólar en pesos, últimos 7 días</h2>
+    <ul class="leyenda" aria-label="Leyenda">
+      <li><span class="k-linea" aria-hidden="true"></span>Compra</li>
+      <li><span class="k-banda" aria-hidden="true"></span>Lo que pierdes al vender (proveedor, luego banco)</li>
+      <li><span class="k-prom" aria-hidden="true"></span>Promedio 7 días</li>
+      <li><span class="k-regla" aria-hidden="true"></span>Tus reglas del 2 %</li>
+    </ul>
+    <button class="tabla-btn" id="tablaBtn" aria-expanded="false" aria-controls="tablaVista">Ver como tabla</button>
+  </div>
+  <div class="lienzo" id="lienzo">
+    <svg id="graf" role="img" aria-labelledby="graf-desc"><desc id="graf-desc">Cotización de compra del dólar en pesos durante los últimos 7 días, con la banda hasta el precio de venta. Pico de 3.612 el miércoles 25 de noviembre a las 10 a. m.; hoy 3.519,54. Promedio de 7 días 3.571. Tu regla de compra se activa en 3.499,58.</desc></svg>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  </div>
+  <div class="tabla-vista" id="tablaVista"></div>
+  <div class="lecturas">
+    <div class="lectura principal">
+      <div class="nombre">Comprar 1 dólar te cuesta</div>
+      <div class="valor">3.519,54</div>
+      <div class="nota"><b>−92,46</b> desde el pico del miércoles</div>
+    </div>
+    <div class="lectura">
+      <div class="nombre">Promedio 7 días</div>
+      <div class="valor">3.571,00</div>
+      <div class="nota">Hoy estás <b>1,44 %</b> por debajo</div>
+    </div>
+    <div class="lectura">
+      <div class="nombre">Tu regla de compra</div>
+      <div class="valor">3.499,58</div>
+      <div class="nota">Faltan <b>19,96 pesos</b> para que se active</div>
+    </div>
+    <div class="lectura">
+      <div class="nombre">Para empatar, el dólar debe subir</div>
+      <div class="valor">2,4 %<small>vendiendo por proveedor</small></div>
+      <div class="nota">3,3 % si vendes directo a banco</div>
+    </div>
+  </div>
+</section>
+
+<div class="abajo">
+  <section aria-labelledby="cob-titulo">
+    <h2 id="cob-titulo">Cobertura de pagos</h2>
+    <p class="sub">Lo que tienes contra lo que pagas hasta el 28 de diciembre.</p>
+
+    <div class="moneda">
+      <div class="moneda-cab"><h3>Pesos</h3><span class="saldo">$184.600.000</span></div>
+      <div class="rinde">Rinde 14,23 % al año</div>
+      <div class="seg" role="img" aria-label="Pesos: $98.550.000 para pagos, $17.000.000 de reserva, $69.050.000 de excedente">
+        <div class="s-pagos" style="flex:98.55" tabindex="0" title="Pagos hasta el 20/12: $98.550.000">$98,6 M</div>
+        <div class="s-reserva" style="flex:17" tabindex="0" title="Reserva: $17.000.000">$17 M</div>
+        <div class="s-libre" style="flex:69.05" tabindex="0" title="Excedente: $69.050.000">$69,1 M</div>
+      </div>
+      <ul class="seg-ley">
+        <li><i style="background:var(--tinta)"></i>Pagos</li>
+        <li><i style="background:var(--reserva)"></i>Reserva que no se toca</li>
+        <li><i style="background:var(--compra)"></i>Excedente, <b>$69.050.000</b></li>
+      </ul>
+      <ul class="pagos">
+        <li><span class="f">1/12</span><span>Arriendo bodega</span><span class="m">$9.800.000</span></li>
+        <li><span class="f">15/12</span><span>Nómina quincena</span><span class="m">$61.300.000</span></li>
+        <li><span class="f">20/12</span><span>Madera Risaralda</span><span class="m">$27.450.000</span></li>
+        <li class="entra"><span class="f">10/12</span><span>Cobro cliente Bogotá</span><span class="m">$52.000.000</span></li>
+      </ul>
+      <p class="nota-chica">Después de la ventana: nómina y prima del 30/12, $118.900.000. Con el cobro del 10/12 alcanza si no conviertes; si conviertes, esos dólares vuelven a pesos antes.</p>
+    </div>
+
+    <div class="moneda">
+      <div class="moneda-cab"><h3>Dólares</h3><span class="saldo">US$ 12.480</span></div>
+      <div class="rinde">Rinde 10,00 % al año; 6,67 % es una campaña temporal</div>
+      <div class="medidor" role="img" aria-label="El pago de US$ 8.200 usa el 66 % de tus dólares"><span style="width:65.7%"></span></div>
+      <ul class="pagos">
+        <li><span class="f">4/12</span><span>Herrajes Dongguan</span><span class="m">US$ 8.200</span></li>
+        <li class="entra"><span class="f">4/12</span><span>Cobro distribuidor CDMX</span><span class="m">US$ 15.000</span></li>
+      </ul>
+      <p class="nota-chica"><span class="estado">Cubierto</span>, y te sobran US$ 4.280 antes del cobro.</p>
+    </div>
+
+    <div class="moneda">
+      <div class="moneda-cab"><h3>Pesos mexicanos</h3><span class="saldo">MX$ 0</span></div>
+      <div class="rinde">Rinde 4,50 % al año</div>
+      <p class="nota-chica" style="margin-top:0"><span class="estado neutro">Sin pagos en esta moneda</span>. Cobro esperado el 4/12.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="prop-titulo">
+    <h2 id="prop-titulo">Propuesta del agente</h2>
+    <p class="sub">Preparada con tus reglas. No se ejecuta sola.</p>
+    <article class="propuesta">
+      <span class="espera"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.6V7l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>En espera: se activa con la compra en 3.499,58</span>
+      <h3>Convertir $23.000.000 a dólares</h3>
+      <p class="porque">El dólar está cerca de tu umbral de compra y estos pesos no se necesitan antes del 30/12.</p>
+      <p>Es un tercio de tu excedente. Recibirías ≈ US$ 6.535 y volverían a pesos antes de la nómina del 30/12.</p>
+
+      <div class="escenarios" id="escenarios">
+        <div class="esc-cab"><span>Si vuelves a pesos vendiendo por proveedor</span><span>Resultado</span></div>
+        <div class="esc" tabindex="0" data-tasa="3650" data-nombre="Sube a 3.650">
+          <div class="que">El dólar de venta sube a 3.650<small>Vuelves a $23.853.000</small></div>
+          <div class="barra-esc"><span class="pos" style="width:38.5%"></span></div>
+          <div class="cuanto">+$853.000</div>
+        </div>
+        <div class="esc" tabindex="0" data-tasa="3437.11" data-nombre="Se queda en 3.437,11">
+          <div class="que">Se queda igual<small>Vuelves a $22.461.000; es el costo de ida y vuelta</small></div>
+          <div class="barra-esc"><span class="neg" style="width:24.3%"></span></div>
+          <div class="cuanto">−$539.000</div>
+        </div>
+        <div class="esc" tabindex="0" data-tasa="3350" data-nombre="Baja a 3.350">
+          <div class="que">Baja a 3.350<small>Vuelves a $21.892.000</small></div>
+          <div class="barra-esc"><span class="neg" style="width:50%"></span></div>
+          <div class="cuanto">−$1.108.000</div>
+        </div>
+        <div class="esc" tabindex="0" data-nombre="Rendimiento">
+          <div class="que">Rendimiento que dejas de ganar<small>15 días, 14,23 % en pesos contra 10 % en dólares</small></div>
+          <div class="barra-esc"><span class="neg" style="width:1.8%"></span></div>
+          <div class="cuanto">−$40.000</div>
+        </div>
+      </div>
+
+      <div class="riesgo">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="none" stroke="#C4442C" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="#C4442C" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".95" fill="#C4442C"/></svg>
+        <p>Si el dólar de venta cae a <b>3.334</b> (3 % abajo), te aviso para volver a pesos antes del 30/12. Son escenarios con tus números, no una predicción del mercado.</p>
+      </div>
+      <p class="via">Al volver a pesos, vender por proveedor te deja <b>≈ $198.000 más</b> que el retiro directo a banco.</p>
+
+      <div class="acciones">
+        <button class="btn btn-1" type="button" id="cotizar">Cotizar ahora</button>
+        <button class="btn btn-2" type="button" id="avisar">Avisarme cuando se active</button>
+      </div>
+      <p class="aviso-ok" id="avisoOk" role="status"></p>
+      <p class="confirma">La conversión la confirmas tú en la app de Belo con tu código. La cotización vence en 1 minuto.</p>
+    </article>
+  </section>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+// Serie sintética: horas desde el sáb 21/11 14:00 hasta el sáb 28/11 10:00 (cada 2 h)
+// [hora, compra, venta por proveedor, venta directo a banco]
+const S=[[0,3546,3470.11,3433.09],[2,3542.7,3462.47,3434.16],[4,3549.67,3461.49,3437.06],[6,3546.04,3462.81,3432.91],[8,3546.44,3463.84,3435.28],[10,3551.11,3472.01,3435.19],[12,3550.77,3472.78,3438.42],[14,3550.29,3465.97,3433.2],[16,3554.04,3472.54,3444.74],[18,3554.59,3475.43,3438.33],[20,3553,3468.55,3438.72],[22,3554.85,3471.97,3443.92],[24,3559.84,3479.28,3442.76],[26,3564.97,3488.52,3454.17],[28,3572.2,3487.52,3455.6],[30,3573.64,3496.97,3460.53],[32,3578.57,3489.29,3463.82],[34,3581,3502.98,3465.22],[36,3582.15,3491.75,3469.45],[38,3581.25,3491.7,3471.82],[40,3575.54,3488.77,3457.82],[42,3578.53,3488.37,3466.31],[44,3575.53,3496.63,3457.9],[46,3577.29,3487.17,3460.33],[48,3575.29,3484.48,3457.66],[50,3569.67,3487.12,3458.06],[52,3572,3486.76,3462.8],[54,3573.31,3483.24,3455.41],[56,3579.32,3497.69,3460.77],[58,3581.98,3505.31,3465.57],[60,3586.35,3495.95,3471.05],[62,3590.18,3503.6,3475.19],[64,3595.67,3506.45,3481.32],[66,3594,3503.75,3473.62],[68,3597.16,3514.06,3478.69],[70,3594.25,3510.04,3482.2],[72,3595.28,3517.65,3485.06],[74,3600.42,3511.46,3489.43],[76,3598.77,3516.7,3483.06],[78,3599.53,3517.08,3484.65],[80,3602.62,3524,3488.64],[82,3605.56,3525.88,3489.39],[84,3606.5,3521.38,3486.49],[86,3607.8,3530.83,3488.8],[88,3610.2,3517.9,3491.03],[90,3608.9,3524.1,3495.41],[92,3612,3522.26,3494.83],[94,3609.1,3525.01,3496.1],[96,3605.8,3520.95,3493.05],[98,3604.41,3513.4,3488.32],[100,3603.54,3513.3,3492.04],[102,3600.95,3521.6,3480.73],[104,3600,3513.01,3487.09],[106,3596.95,3508.08,3483.32],[108,3589.85,3500.41,3475.16],[110,3589.36,3505.24,3477.4],[112,3584,3505.86,3466.11],[114,3579.61,3490.5,3467.61],[116,3578.5,3491.08,3465.7],[118,3573.86,3485.06,3460.19],[120,3571.2,3494.77,3462.06],[122,3568.53,3491.69,3453.72],[124,3562.38,3481.93,3445.09],[126,3561,3480.28,3445.56],[128,3557.99,3467.77,3444.21],[130,3557.96,3471.05,3447.6],[132,3554.76,3469.4,3441.07],[134,3552.77,3473.28,3441.59],[136,3550.85,3467.8,3435.91],[138,3548.49,3466.04,3437.06],[140,3549,3466.08,3435.33],[142,3548.22,3470.62,3433.3],[144,3546.23,3458.76,3432.79],[146,3540.05,3456.36,3429.81],[148,3540.93,3454.2,3428.96],[150,3534.27,3457.16,3420.41],[152,3534.54,3453.44,3424.64],[154,3531,3448.21,3413.54],[156,3530.75,3449.63,3421.33],[158,3527.91,3440.58,3411.48],[160,3523.69,3438.04,3413.67],[162,3520.77,3441.44,3410.89],[164,3519.54,3437.11,3406.82]];
+const PROM=3571, REGLA_C=3499.58, REGLA_V=3642.42, AVISO=3334, PICO_I=46;
+const H0=new Date(2026,10,21,14,0);
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const DIAS_L=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const nf2=new Intl.NumberFormat("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0=new Intl.NumberFormat("es-CO",{maximumFractionDigits:0});
+const pct=v=>(v>0?"+":v<0?"−":"")+nf2.format(Math.abs(v))+" %";
+const fecha=h=>new Date(H0.getTime()+h*3600e3);
+const horaTxt=d=>{let h=d.getHours(),ap=h<12?"a. m.":"p. m.";h=h%12||12;return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap};
+
+const svg=document.getElementById("graf"), lienzo=document.getElementById("lienzo"), tip=document.getElementById("tip");
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a){const t=el("text",Object.assign({x,y},a||{}),p);t.textContent=s;return t}
+
+let G=null, idx=S.length-1, resaltado=null;
+
+function dibujar(){
+  const W=lienzo.clientWidth-(innerWidth<760?16:32);
+  const movil=W<600;
+  const H=movil?400:452;
+  const top=26, bot=36;
+  // columna derecha: etiquetas de fin de línea, regla, escala en %
+  const finW=movil?70:150, reglaW=movil?44:84, pctW=movil?50:110;
+  const xT=W-finW-reglaW-pctW;          // fin del trazo
+  const xR=xT+finW;                      // borde izquierdo de la regla
+  const xP=xR+reglaW;                    // borde derecho de la regla
+  const yMin=3320,yMax=3670;
+  const y=v=>top+(yMax-v)/(yMax-yMin)*(H-top-bot);
+  const x=h=>h/164*xT;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.setAttribute("height",H);
+  while(svg.lastChild && svg.lastChild.nodeName!=="desc") svg.removeChild(svg.lastChild);
+
+  // rejilla de días
+  const g0=el("g",{},svg);
+  for(let d=22;d<=28;d++){
+    const h=(new Date(2026,10,d,0,0)-H0)/3600e3, xx=x(h);
+    el("line",{x1:xx,x2:xx,y1:top,y2:H-bot,stroke:"#E5EAE6","stroke-width":1},g0);
+    const lab=DIAS[new Date(2026,10,d).getDay()]+" "+d;
+    if(!movil||d%2===0) txt(g0,xx+4,H-bot+20,lab,{"font-size":movil?11:13});
+  }
+  el("line",{x1:0,x2:xT,y1:H-bot,y2:H-bot,stroke:"#B9C2BD","stroke-width":1},g0);
+
+  // zona de la regla de compra (debajo de -2 %) y de venta (encima de +2 %)
+
+  // banda: compra → venta proveedor (lavado fuerte) → venta banco (lavado tenue)
+  const ptsC=S.map(p=>[x(p[0]),y(p[1])]), ptsP=S.map(p=>[x(p[0]),y(p[2])]), ptsB=S.map(p=>[x(p[0]),y(p[3])]);
+  const path=a=>a.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+  const band=(a,b)=>path(a)+b.slice().reverse().map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")+"Z";
+  el("path",{d:band(ptsP,ptsB),fill:"rgba(181,135,26,.07)"},g0);
+  el("path",{d:band(ptsC,ptsP),fill:"rgba(181,135,26,.17)"},g0);
+  el("path",{d:path(ptsP),fill:"none",stroke:"#B5871A","stroke-width":1.25,"stroke-linejoin":"round"},g0);
+  el("path",{d:path(ptsB),fill:"none",stroke:"#B5871A","stroke-width":1,"stroke-opacity":.55,"stroke-linejoin":"round"},g0);
+
+  // promedio y reglas
+  el("line",{x1:0,x2:xR,y1:y(PROM),y2:y(PROM),stroke:"#17263B","stroke-width":1},g0);
+  el("line",{x1:0,x2:xR,y1:y(REGLA_C),y2:y(REGLA_C),stroke:"#17263B","stroke-width":1.25,"stroke-dasharray":"5 4"},g0);
+  el("line",{x1:0,x2:xR,y1:y(REGLA_V),y2:y(REGLA_V),stroke:"#17263B","stroke-width":1.25,"stroke-dasharray":"5 4","stroke-opacity":.6},g0);
+  const fs=movil?11:13;
+  txt(g0,4,y(PROM)-6,movil?"promedio 3.571":"promedio 7 días 3.571",{"font-size":fs,class:"t-media halo"});
+  txt(g0,4,y(REGLA_C)+16,movil?"regla de compra 3.499,58":"tu regla de compra, 2 % abajo: 3.499,58",{"font-size":fs,class:"t-media halo"});
+  txt(g0,4,y(REGLA_V)-6,movil?"regla de venta 3.642,42":"tu regla de venta, 2 % arriba: 3.642,42",{"font-size":fs,class:"t-media halo"});
+
+  // línea de compra
+  el("path",{d:path(ptsC),fill:"none",stroke:"#2C5E9E","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},g0);
+
+  // pico
+  const pk=S[PICO_I], px=x(pk[0]), py=y(pk[1]);
+  el("circle",{cx:px,cy:py,r:4.5,fill:"#2C5E9E",stroke:"#FCFDFB","stroke-width":2},g0);
+  txt(g0,px+(movil?6:9),py-(movil?9:10),movil?"pico 3.612":"pico 3.612, miércoles 10 a. m.",{"font-size":fs,class:"t-fuerte halo"});
+
+  // fin de línea: etiquetas directas
+  const last=S[S.length-1], yc=y(last[1]), yp=y(last[2]), yb=y(last[3]);
+  el("circle",{cx:xT,cy:yc,r:4.5,fill:"#2C5E9E",stroke:"#FCFDFB","stroke-width":2},g0);
+  const fx=xT+10;
+  if(!movil){
+    txt(g0,fx,yc+4,"compra 3.519,54",{"font-size":14,class:"t-fuerte"});
+    txt(g0,fx,yp+4,"venta 3.437,11",{"font-size":13,class:"t-laton"});
+    txt(g0,fx,yp+19,"por proveedor",{"font-size":12});
+    txt(g0,fx,yb+16,"3.406,82 a banco",{"font-size":12});
+  }else{
+    txt(g0,fx,yc+4,"3.519,54",{"font-size":12,class:"t-fuerte"});
+    txt(g0,fx,yp+4,"3.437,11",{"font-size":11,class:"t-laton"});
+    txt(g0,fx,yb+14,"3.406,82",{"font-size":11});
+  }
+  // conector hacia la regla (la aguja)
+  el("line",{x1:fx+(movil?48:112),x2:xR,y1:yc,y2:yc,stroke:"#17263B","stroke-width":1},g0);
+
+  // ——— la regla ———
+  const gR=el("g",{},svg);
+  el("rect",{x:xR,y:top-12,width:reglaW,height:H-bot-top+12,fill:"#FCFDFB",stroke:"#17263B","stroke-width":1.5,rx:3},gR);
+  // ventana de costo de hoy, dentro de la regla
+  el("rect",{x:xR+reglaW*0.52,y:yc,width:reglaW*0.3,height:yp-yc,fill:"rgba(181,135,26,.42)"},gR);
+  el("rect",{x:xR+reglaW*0.52,y:yp,width:reglaW*0.3,height:yb-yp,fill:"rgba(181,135,26,.16)"},gR);
+  // zonas de tus reglas, solo dentro de la regla (como las franjas de una carátula)
+  el("rect",{x:xR+1,y:y(REGLA_C),width:reglaW-2,height:y(yMin+10)-y(REGLA_C),fill:"rgba(44,94,158,.10)"},gR);
+  el("rect",{x:xR+1,y:top-11,width:reglaW-2,height:y(REGLA_V)-top+11,fill:"rgba(181,135,26,.12)"},gR);
+  // marcas en pesos (borde izquierdo de la regla)
+  for(let v=3330;v<=3660;v+=5){
+    const yy=y(v), mayor=v%50===0, medio=v%10===0;
+    const L=mayor?12:medio?7:4;
+    if(movil&&!medio) continue;
+    el("line",{x1:xR,x2:xR+L,y1:yy,y2:yy,stroke:"#17263B","stroke-width":mayor?1.25:.75},gR);
+    if(mayor) txt(gR,xR+(movil?14:15),yy+4,nf0.format(v),{"font-size":movil?10:12,class:"t-media"});
+  }
+  // escala en % respecto al promedio (borde derecho)
+  for(let p=-7;p<=2.5;p+=0.5){
+    const v=PROM*(1+p/100); if(v<yMin+4||v>yMax-2) continue;
+    const yy=y(v), ent=Number.isInteger(p);
+    el("line",{x1:xP,x2:xP-(ent?10:5),y1:yy,y2:yy,stroke:"#17263B","stroke-width":ent?1.25:.75},gR);
+    if(ent){
+      const etiqueta=(p===0?"0 %":pct(p).replace(",00",""));
+      txt(gR,xP+8,yy+4,etiqueta,{"font-size":movil?10:13,class:p===-2||p===2||p===0?"t-fuerte":""});
+      if(!movil&&p===-2) txt(gR,xP+44,yy+4,"compra",{"font-size":12});
+      if(!movil&&p===2) txt(gR,xP+44,yy+4,"venta",{"font-size":12});
+      if(!movil&&p===-3) {}
+    }
+  }
+  // aviso del -3 % sobre la venta
+  const ya=y(AVISO);
+  el("line",{x1:xP-reglaW,x2:xP+ (movil?4:6),y1:ya,y2:ya,stroke:"#C4442C","stroke-width":1.5},gR);
+  if(!movil){txt(gR,xP+44,ya+4,"aviso 3.334",{"font-size":12,fill:"#9E3522"});}
+
+  // aguja: triángulo en el borde izquierdo, apuntando a la compra
+  const gA=el("g",{id:"aguja"},gR);
+  el("path",{d:`M${xR-14} ${-8} L${xR+reglaW*0.52} 0 L${xR-14} 8 Z`,fill:"#17263B"},gA);
+  el("circle",{cx:xR-12,cy:0,r:3.5,fill:"#B5871A"},gA);
+  gA.style.transform=`translateY(${yc}px)`;
+
+  // lectura de escenario (vacía hasta hover)
+  const gE=el("g",{id:"escRes"},svg);
+
+  // crosshair
+  const gX=el("g",{style:"display:none"},svg);
+  const lx=el("line",{y1:top,y2:H-bot,stroke:"#17263B","stroke-width":1},gX);
+  const dC=el("circle",{r:4.5,fill:"#2C5E9E",stroke:"#FCFDFB","stroke-width":2},gX);
+  const dP=el("circle",{r:4,fill:"#B5871A",stroke:"#FCFDFB","stroke-width":2},gX);
+  const hit=el("rect",{x:0,y:top,width:xT,height:H-bot-top,fill:"transparent",tabindex:0,role:"slider","aria-label":"Recorrer la cotización por hora. Usa las flechas.", "aria-valuemin":0,"aria-valuemax":S.length-1},svg);
+  hit.style.cursor="crosshair"; hit.style.outline="none";
+
+  G={W,H,x,y,xT,xR,xP,reglaW,movil,gX,lx,dC,dP,gE,hit,gA,yc};
+
+  function mostrar(i,foco){
+    idx=Math.max(0,Math.min(S.length-1,i));
+    const p=S[idx], xx=x(p[0]);
+    gX.style.display="";
+    lx.setAttribute("x1",xx);lx.setAttribute("x2",xx);
+    dC.setAttribute("cx",xx);dC.setAttribute("cy",y(p[1]));
+    dP.setAttribute("cx",xx);dP.setAttribute("cy",y(p[2]));
+    const d=fecha(p[0]);
+    tip.replaceChildren();
+    const c=document.createElement("div");c.className="cuando";c.textContent=DIAS_L[d.getDay()]+" "+d.getDate()+", "+horaTxt(d);tip.appendChild(c);
+    [[p[1],"compra","#7FA6DB"],[p[2],"venta proveedor","#D6A93B"],[p[3],"venta banco","rgba(214,169,59,.55)"]].forEach(r=>{
+      const f=document.createElement("div");f.className="fila";
+      const b=document.createElement("b");b.textContent=nf2.format(r[0]);
+      const k=document.createElement("i");k.style.borderColor=r[2];
+      const s=document.createElement("span");s.textContent=r[1];
+      f.append(b,k,s);tip.appendChild(f);
+    });
+    const pie=document.createElement("div");pie.className="pie";
+    const dv=(p[1]/PROM-1)*100;
+    pie.textContent=pct(dv)+" frente al promedio; vender cuesta "+nf2.format((p[1]/p[2]-1)*100)+" %";
+    tip.appendChild(pie);
+    const sx=lienzo.clientWidth/ (W+ (innerWidth<760?16:32));
+    const off=innerWidth<760?12:24;
+    let left=off+xx+14; const tw=tip.offsetWidth||210;
+    if(left+tw>off+xT) left=off+xx-tw-14;
+    if(left<4) left=4;
+    tip.style.left=left+"px"; tip.style.top=(y(p[1])+(y(p[1])>H/2?-120:22))+"px";
+    tip.classList.add("ver");
+    hit.setAttribute("aria-valuenow",idx);
+    hit.setAttribute("aria-valuetext",c.textContent+": compra "+nf2.format(p[1]));
+  }
+  function ocultar(){gX.style.display="none";tip.classList.remove("ver")}
+  function desdeX(clientX){const r=svg.getBoundingClientRect();const sx=(clientX-r.left)*(W/r.width);return Math.round(sx/xT*(S.length-1))}
+  hit.addEventListener("pointermove",e=>mostrar(desdeX(e.clientX)));
+  hit.addEventListener("pointerdown",e=>mostrar(desdeX(e.clientX)));
+  hit.addEventListener("pointerleave",ocultar);
+  hit.addEventListener("focus",()=>mostrar(idx,true));
+  hit.addEventListener("blur",ocultar);
+  hit.addEventListener("keydown",e=>{
+    const m={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-12,PageUp:12};
+    if(e.key in m){e.preventDefault();mostrar(idx+m[e.key])}
+    if(e.key==="Home"){e.preventDefault();mostrar(0)}
+    if(e.key==="End"){e.preventDefault();mostrar(S.length-1)}
+  });
+  hit.addEventListener("focusin",()=>{});
+  if(resaltado) marcarEscenario(resaltado);
+}
+
+// escenario: marca la tasa en la regla
+function marcarEscenario(nodo){
+  if(!G) return;
+  G.gE.replaceChildren();
+  if(!nodo||!nodo.dataset.tasa) return;
+  const v=+nodo.dataset.tasa, yy=G.y(v);
+  el("rect",{x:0,y:yy-.5,width:G.xP,height:1,fill:"#17263B"},G.gE);
+  el("rect",{x:G.xR+1,y:yy-3,width:G.reglaW-2,height:6,fill:v>=3437.11? (v>3500?"#1A8A5E":"#C4442C"):"#C4442C"},G.gE);
+  const t=txt(G.gE,G.xT-6,yy-7,(v>3500?"si vende a ":"si vende a ")+nf2.format(v).replace(",00",""),{"font-size":13,class:"t-fuerte","text-anchor":"end"});
+}
+document.querySelectorAll(".esc").forEach(n=>{
+  const on=()=>{resaltado=n;n.classList.add("activo");marcarEscenario(n)};
+  const off=()=>{resaltado=null;n.classList.remove("activo");marcarEscenario(null)};
+  n.addEventListener("pointerenter",on);n.addEventListener("pointerleave",off);
+  n.addEventListener("focus",on);n.addEventListener("blur",off);
+});
+
+// tabla
+const tb=document.getElementById("tablaBtn"), tv=document.getElementById("tablaVista");
+(function(){
+  const t=document.createElement("table");
+  const cab=t.createTHead().insertRow();
+  ["Día","Compra al cierre","Venta proveedor","Venta banco","Máximo compra","Mínimo compra","Frente al promedio"].forEach(s=>{const th=document.createElement("th");th.textContent=s;cab.appendChild(th)});
+  const cu=t.createTBody(); const grupos={};
+  S.forEach(p=>{const d=fecha(p[0]);const k=d.getDate();(grupos[k]=grupos[k]||[]).push(p)});
+  Object.keys(grupos).forEach(k=>{
+    const g=grupos[k], u=g[g.length-1], d=fecha(u[0]);
+    const r=cu.insertRow();
+    [DIAS_L[d.getDay()]+" "+k+(+k===28?" (hoy, 10:12 a. m.)":""),nf2.format(u[1]),nf2.format(u[2]),nf2.format(u[3]),nf2.format(Math.max(...g.map(p=>p[1]))),nf2.format(Math.min(...g.map(p=>p[1]))),pct((u[1]/PROM-1)*100)].forEach(s=>{r.insertCell().textContent=s});
+  });
+  tv.appendChild(t);
+})();
+tb.addEventListener("click",()=>{const v=tv.classList.toggle("ver");tb.setAttribute("aria-expanded",v);tb.textContent=v?"Ocultar tabla":"Ver como tabla"});
+
+// botones
+document.getElementById("avisar").addEventListener("click",e=>{
+  document.getElementById("avisoOk").textContent="Listo: te avisamos cuando la compra llegue a 3.499,58.";
+  e.currentTarget.textContent="Aviso activado";e.currentTarget.disabled=true;
+});
+document.getElementById("cotizar").addEventListener("click",()=>{
+  document.getElementById("avisoOk").textContent="Cotización pedida a Belo. La verás aquí con su minuto de vigencia.";
+});
+
+dibujar();
+// un solo momento de movimiento: la aguja se asienta desde el promedio hasta la compra de hoy
+(function(){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!G) return;
+  const a=G.gA, desde=G.y(PROM), hasta=G.yc, t0=performance.now(), dur=1400;
+  function paso(t){
+    const k=Math.min(1,(t-t0)/dur);
+    const e=1-Math.exp(-6*k)*Math.cos(9*k); // amortiguado, como una aguja real
+    a.style.transform=`translateY(${desde+(hasta-desde)*e}px)`;
+    if(k<1) requestAnimationFrame(paso); else a.style.transform=`translateY(${hasta}px)`;
+  }
+  a.style.transform=`translateY(${desde}px)`; requestAnimationFrame(paso);
+})();
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(dibujar,80)});
+})();
+</script>
+</body>
+</html>

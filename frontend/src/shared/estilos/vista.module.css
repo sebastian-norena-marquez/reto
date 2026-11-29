@@ -1,0 +1,17 @@
+/* Piezas de texto y botones comunes a las vistas de la hoja (del prototipo). */
+.hVista { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 0; }
+.et { font-size: 14px; color: var(--txt-2); margin: 0; }
+.subH { font-size: 15px; font-weight: 700; margin: 30px 0 4px; }
+.lineaDato { margin: 14px 0 0; font-size: 14px; color: var(--txt-2); }
+.lineaDato b { color: var(--txt); }
+.enlace { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--morado); padding: 6px 0; }
+.volver { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--morado); padding: 4px 8px 4px 0; margin-bottom: 6px; }
+.btn { display: flex; width: 100%; justify-content: center; align-items: center; height: 54px; border-radius: 99px; font-weight: 600; font-size: 16px; margin-top: 28px; text-align: center; }
+.btn1 { background: var(--morado); color: #fff; }
+.btn1:disabled { opacity: .6; cursor: progress; }
+.btn2 { color: var(--txt-2); margin-top: 6px; height: 44px; font-size: 14.5px; }
+.btn:focus-visible { border-radius: 99px; }
+.mensaje { margin: 28px 0 0; color: var(--txt-2); font-size: 14px; }
+.error { margin: 28px 0 0; font-size: 14px; }
+.error b { display: block; font-weight: 600; color: var(--txt); }
+.error span { color: var(--txt-2); }

@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tino, tesorería con agente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --morado:#5B2FE0; --morado-2:#4B3FC4; --violeta:#7B46E3;
+  --indigo:#170B33; --indigo-2:#170B4D;
+  --menta:#00E5A0; --menta-osc:#007A55; --menta-bg:#E4F9F0; --menta-graf:#00B37E;
+  --fondo:#F3F1FA; --lav-2:#E7E3F7; --lav-3:#F9F8FC; --lav-4:#EEE9FD;
+  --sup:#FFFFFF;
+  --txt:#170B33; --txt-2:#6E6887; --txt-3:#9C97AE;
+  --azul:#0099FF; --azul-osc:#0072C2; --azul-bg:#E5F4FF;
+  --ambar-osc:#9C6200; --ambar-bg:#FFF4E0; --ambar:#F2A93B;
+  --coral:#E8603C; --coral-osc:#B5401F; --coral-bg:#FFEFE9;
+  --sombra-1:0 1px 2px rgba(23,11,77,.06),0 10px 28px -10px rgba(23,11,77,.22);
+  --sombra-hoja:0 -16px 48px rgba(23,11,77,.28);
+  --f-txt:"Inter",system-ui,sans-serif;
+  --f-cifra:"Sofia Sans Extra Condensed","Inter",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fondo);color:var(--txt);font-family:var(--f-txt);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:12px}
+.num{font-variant-numeric:tabular-nums}
+.oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg text{font-family:var(--f-txt)}
+
+/* ---------- barra superior (escritorio) ---------- */
+.barra{display:none}
+
+/* ---------- lista (pantalla Hoy) ---------- */
+.lista{padding-bottom:104px}
+.hero{background:var(--morado);color:#fff;padding:14px 20px 64px;border-radius:0 0 32px 32px;position:relative}
+.marca{display:flex;align-items:center;gap:10px;height:44px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.logo svg{flex:none}
+.belo{margin-left:auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);padding:6px 11px 6px 9px;border-radius:99px;font-size:12.5px;font-weight:500}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--menta);box-shadow:0 0 0 0 rgba(0,229,160,.6);animation:latido 2.4s infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(0,229,160,.55)}70%{box-shadow:0 0 0 7px rgba(0,229,160,0)}100%{box-shadow:0 0 0 0 rgba(0,229,160,0)}}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--morado);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.saldo-et{margin:18px 0 0;color:#E7E3F7;font-size:14px}
+.saldo{font-family:var(--f-cifra);font-weight:700;font-size:68px;line-height:.95;letter-spacing:-.005em;margin:4px 0 0}
+.saldo small{font-family:var(--f-txt);font-size:13px;font-weight:500;color:#D6CCFF;letter-spacing:0;margin-left:6px;vertical-align:14px}
+
+.cobertura{margin-top:18px}
+.cob-tit{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.cob-tit .ok{width:20px;height:20px;border-radius:50%;background:var(--menta);display:grid;place-items:center;flex:none}
+.seg{display:flex;gap:2px;height:10px;margin-top:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.12)}
+.seg span{display:block;height:100%;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+.seg span:first-child{border-radius:99px 0 0 99px}
+.seg span:last-child{border-radius:0 99px 99px 0}
+.seg span:only-child{border-radius:99px}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12.5px;color:#E7E3F7}
+.ley i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ley b{color:#fff;font-weight:600}
+
+.monedas{display:flex;gap:8px;margin:18px -20px 0;padding:2px 20px 2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.monedas::-webkit-scrollbar{display:none}
+.pildora{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;transition:background .2s,color .2s}
+.pildora[aria-pressed="true"]{background:#fff;color:var(--indigo)}
+.pildora .mon{text-align:left;line-height:1.15}
+.pildora .mon b{display:block;font-size:14px;font-weight:600}
+.pildora .mon span{font-size:11.5px;opacity:.8}
+.pildora[aria-pressed="true"] .mon span{color:var(--menta-osc);opacity:1;font-weight:600}
+.moneda-ic{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:700;overflow:hidden}
+
+/* tasa viva */
+.tasa{display:block;width:calc(100% - 32px);margin:-44px 16px 0;position:relative;z-index:2;background:var(--sup);border-radius:24px;padding:16px 16px 14px;box-shadow:var(--sombra-1);text-align:left}
+.tasa-fila{display:flex;align-items:center;gap:12px}
+.tasa-et{font-size:13px;color:var(--txt-2);display:flex;align-items:center;gap:7px}
+.tasa-et .punto{width:7px;height:7px}
+.tasa-valor{font-size:27px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.tasa-valor small{font-size:13px;font-weight:500;color:var(--txt-2);letter-spacing:0;margin-left:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.chip-baja{background:var(--lav-4);color:var(--morado)}
+.chip-ambar{background:var(--ambar-bg);color:var(--ambar-osc)}
+.chip-menta{background:var(--menta-bg);color:var(--menta-osc)}
+.spark{margin-left:auto;flex:none}
+.cerca{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--txt-2);white-space:nowrap}
+.tasa-fila>div:first-child{min-width:0}
+.cerca b{color:var(--txt);font-weight:600}
+.riel{flex:1;height:6px;border-radius:99px;background:var(--lav-2);position:relative;min-width:40px}
+.riel span{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--morado)}
+
+/* agente */
+.agente{padding:26px 16px 0}
+.ag-cab{display:flex;align-items:center;gap:10px;padding:0 4px}
+.ag-cab h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.ag-ic{width:30px;height:30px;border-radius:10px;background:var(--indigo);display:grid;place-items:center;flex:none}
+.ag-cab .chip{margin-left:auto}
+.pulso{margin:12px 4px 4px;display:flex;align-items:flex-end;gap:12px}
+.pulso p{margin:0;font-size:13px;color:var(--txt-2);flex:1;line-height:1.35}
+.pulso p b{color:var(--txt);font-weight:600}
+.pulso-graf{flex:none;position:relative}
+
+.feed{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px 12px 12px;border-radius:18px;transition:background .2s,transform .15s}
+.item:hover{background:rgba(255,255,255,.6)}
+.item:active{transform:scale(.985)}
+.item.principal{background:var(--sup);box-shadow:var(--sombra-1);padding:14px 14px;border-radius:22px;margin-bottom:6px}
+.item.sel{background:var(--sup);box-shadow:inset 0 0 0 2px var(--morado)}
+.item.principal.sel{box-shadow:inset 0 0 0 2px var(--morado),var(--sombra-1)}
+.ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
+.ic-aviso{background:var(--ambar-bg)}
+.ic-ok{background:var(--menta-bg)}
+.ic-entra{background:var(--azul-bg)}
+.item-txt{flex:1;min-width:0}
+.item-tit{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.item-est{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.est{font-weight:600}
+.est-espera{color:var(--morado)}
+.est-lista{color:var(--morado)}
+.est-aviso{color:var(--ambar-osc)}
+.est-ok{color:var(--menta-osc)}
+.est-entra{color:var(--azul-osc)}
+.flecha{flex:none;color:var(--txt-3)}
+.pie-lista{margin:18px 4px 0;font-size:12.5px;color:var(--txt-3)}
+
+/* barra de pestañas móvil */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -1px 0 rgba(23,11,77,.06)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--txt-3);padding:4px 12px;border-radius:14px;min-width:64px}
+.tab[aria-current="page"]{color:var(--morado);font-weight:600}
+.tab[aria-current="page"] .tab-ic{background:var(--lav-4)}
+.tab-ic{width:48px;height:28px;border-radius:99px;display:grid;place-items:center;transition:background .2s}
+
+/* ---------- detalle: hoja inferior en móvil ---------- */
+.detalle{position:fixed;inset:0;z-index:30;pointer-events:none}
+.velo{position:absolute;inset:0;background:rgba(23,11,51,.45);opacity:0;transition:opacity .3s}
+.hoja{position:absolute;left:0;right:0;bottom:0;max-height:94%;background:var(--sup);border-radius:30px 30px 0 0;box-shadow:var(--sombra-hoja);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.85,.25,1);display:flex;flex-direction:column}
+.detalle.abierto{pointer-events:auto}
+.detalle.abierto .velo{opacity:1}
+.detalle.abierto .hoja{transform:none}
+.sin-anim .hoja,.sin-anim .velo{transition:none!important}
+.asa{flex:none;padding:10px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.asa span{width:40px;height:5px;border-radius:9px;background:var(--lav-2)}
+.cerrar{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--fondo);display:grid;place-items:center;z-index:3}
+.hoja-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.vista{display:none}
+.vista.activa{display:flex;flex-direction:column;flex:1;min-height:0}
+.cuerpo{padding:6px 20px 20px}
+
+/* propuesta */
+.estado-prop{display:inline-flex;align-items:center;gap:8px;background:var(--lav-4);color:var(--morado);font-size:13px;font-weight:600;padding:5px 12px 5px 6px;border-radius:99px}
+.estado-prop.lista{background:var(--morado);color:#fff}
+.prop-cab{display:flex;flex-direction:column;align-items:flex-start}
+.conv{margin-top:16px;font-size:14px;color:var(--txt-2)}
+.monto{font-family:var(--f-cifra);font-size:60px;font-weight:700;line-height:.95;letter-spacing:-.005em;margin:2px 0 0}
+.recibes{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:600}
+.recibes .moneda-ic{width:24px;height:24px;font-size:9px}
+.porque{margin:10px 0 0;color:var(--txt-2);font-size:14px}
+
+.bloque{margin-top:24px}
+.bloque h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.segm{display:flex;background:var(--fondo);border-radius:14px;padding:4px;margin-top:12px;gap:2px}
+.segm button{flex:1;padding:8px 6px;border-radius:10px;font-size:13px;font-weight:600;color:var(--txt-2);transition:background .2s,color .2s}
+.segm button[aria-pressed="true"]{background:var(--sup);color:var(--txt);box-shadow:0 1px 3px rgba(23,11,77,.14)}
+.lectura{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.lectura .res{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.res.pos{color:var(--menta-osc)}
+.res.neg{color:var(--coral-osc)}
+.lectura span{font-size:13.5px;color:var(--txt-2)}
+.esc-graf{position:relative;margin-top:6px;touch-action:none}
+.esc-graf svg{display:block;width:100%;cursor:ew-resize}
+.pista{font-size:12px;color:var(--txt-3);margin:2px 0 0}
+
+.filas{margin-top:22px;background:var(--lav-3);border-radius:20px;padding:4px 16px}
+.fila{display:flex;align-items:center;gap:12px;padding:13px 0}
+.fila+.fila{box-shadow:0 -1px 0 var(--lav-2)}
+.fila .et{flex:1;color:var(--txt-2);font-size:14px}
+.fila .val{font-weight:600;font-size:14.5px;text-align:right}
+.fila .val small{display:block;font-weight:500;font-size:12px;color:var(--txt-2)}
+.riesgo{margin-top:12px;display:flex;gap:12px;align-items:flex-start;background:var(--ambar-bg);border-radius:18px;padding:13px 14px;font-size:14px}
+.riesgo svg{flex:none;margin-top:1px}
+.riesgo p{margin:0}
+.riesgo small{display:block;color:var(--ambar-osc);font-size:12.5px;margin-top:2px}
+
+.pie{position:sticky;bottom:0;background:var(--sup);padding:12px 20px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--lav-2),0 -16px 24px -12px rgba(255,255,255,.9)}
+.cotiz{display:flex;align-items:center;gap:12px}
+.cotiz .q{flex:1}
+.cotiz .q b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.cotiz .q span{font-size:12.5px;color:var(--txt-2)}
+.reloj{position:relative;width:44px;height:44px;flex:none}
+.reloj svg{transform:rotate(-90deg)}
+.reloj span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700}
+.cotiz.renovada .q b{animation:destello .9s}
+@keyframes destello{0%{color:var(--menta-osc)}100%{color:var(--txt)}}
+
+.desliza{position:relative;margin-top:12px;height:64px;border-radius:99px;background:var(--lav-4);overflow:hidden;user-select:none;touch-action:none}
+.desliza .relleno{position:absolute;inset:0 auto 0 0;width:64px;background:var(--morado);opacity:.16;border-radius:99px}
+.desliza .rotulo{position:absolute;inset:0;display:grid;place-items:center;padding-left:56px;font-weight:600;color:var(--morado);font-size:16px;pointer-events:none;transition:opacity .2s}
+.perilla{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;background:var(--morado);display:grid;place-items:center;box-shadow:0 6px 16px -4px rgba(91,47,224,.6);cursor:grab;touch-action:none}
+.perilla:focus-visible{outline-offset:3px;border-radius:50%}
+.desliza.vuelve .perilla,.desliza.vuelve .relleno{transition:all .35s cubic-bezier(.2,.85,.25,1)}
+.nota-belo{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--txt-2)}
+.otra{display:block;margin:6px auto 0;font-size:13.5px;font-weight:600;color:var(--morado);padding:6px 10px}
+
+.exito{display:none;padding:34px 24px 28px;text-align:center}
+.prop-hecha .exito{display:block}
+.prop-hecha .prop-normal{display:none}
+.chulo{width:84px;height:84px;margin:8px auto 0;border-radius:50%;background:var(--menta);display:grid;place-items:center;animation:aparece .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes aparece{from{transform:scale(.4);opacity:0}}
+.chulo path{stroke-dasharray:40;stroke-dashoffset:40;animation:traza .45s .25s forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.exito h3{font-family:var(--f-cifra);font-size:40px;line-height:1;margin:18px 0 6px;font-weight:700}
+.exito p{margin:0 auto;color:var(--txt-2);max-width:30ch}
+.resumen{margin:20px 0 0;background:var(--lav-3);border-radius:20px;padding:4px 16px;text-align:left}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;height:54px;border-radius:99px;font-weight:600;font-size:16px;margin-top:16px}
+.btn-1{background:var(--morado);color:#fff}
+.btn-2{background:var(--fondo);color:var(--txt);margin-top:8px}
+
+/* tasa: detalle */
+.t-cab{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:8px}
+.t-cab .tasa-valor{font-size:40px;margin:0}
+.rango{display:flex;background:var(--fondo);border-radius:12px;padding:3px;margin-top:16px;width:max-content}
+.rango button{padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--txt-2)}
+.rango button[aria-pressed="true"]{background:var(--sup);color:var(--txt);box-shadow:0 1px 3px rgba(23,11,77,.14)}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12.5px;color:var(--txt-2)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.lk{width:16px;height:2px;border-radius:2px;display:inline-block}
+.lk-banda{height:10px;width:14px;border-radius:3px;background:rgba(91,47,224,.14)}
+.t-graf{position:relative;margin-top:8px;touch-action:pan-y}
+.t-graf svg{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--indigo);color:#fff;border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.45;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:4;box-shadow:0 8px 24px -6px rgba(23,11,51,.5)}
+.tip.ver{opacity:1;transform:none}
+.tip .t-v{font-weight:700;font-size:13px}
+.tip .t-r{display:flex;align-items:center;gap:7px}
+.tip .t-r i{width:12px;height:2px;border-radius:2px;display:inline-block}
+.tip .t-h{color:#C9C1F2;margin-bottom:2px}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.cifra{background:var(--lav-3);border-radius:16px;padding:12px}
+.cifra span{display:block;font-size:12px;color:var(--txt-2)}
+.cifra b{display:block;font-size:17px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.cifra small{font-size:11.5px;color:var(--txt-2)}
+.via{margin:14px 0 0;font-size:13.5px;color:var(--txt-2)}
+.via b{color:var(--txt)}
+details.tabla{margin-top:14px;font-size:13px}
+details.tabla summary{cursor:pointer;font-weight:600;color:var(--morado);padding:4px 0}
+details.tabla table{width:100%;border-collapse:collapse;margin-top:6px}
+details.tabla td,details.tabla th{padding:6px 4px;text-align:right;font-weight:500}
+details.tabla th:first-child,details.tabla td:first-child{text-align:left}
+details.tabla th{color:var(--txt-2);font-weight:500}
+
+/* pagos */
+.h-vista{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:8px 0 4px}
+.sub{margin:0;color:var(--txt-2);font-size:14px}
+.pagos{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pago{display:flex;align-items:center;gap:12px;padding:10px 4px}
+.dia{width:46px;height:50px;border-radius:14px;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.dia b{font-size:19px;font-weight:700}
+.dia span{font-size:11px;color:var(--txt-2);margin-top:3px}
+.pago.entra .dia{background:var(--azul-bg)}
+.pago-txt{flex:1;min-width:0}
+.pago-txt b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pago-txt span{font-size:12.5px}
+.pago .val{font-weight:600;font-size:14.5px;text-align:right;white-space:nowrap}
+.pago.entra .val{color:var(--azul-osc)}
+
+/* reglas */
+.reglas{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.regla{display:flex;gap:14px;align-items:center;background:var(--lav-3);border-radius:18px;padding:14px}
+.regla-txt{flex:1}
+.regla-txt b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
+.regla-txt span{font-size:12.5px;color:var(--txt-2)}
+.interruptor{width:50px;height:30px;border-radius:99px;background:var(--lav-2);position:relative;flex:none;transition:background .2s}
+.interruptor::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(23,11,51,.2);transition:transform .2s}
+.interruptor[aria-checked="true"]{background:var(--morado)}
+.interruptor[aria-checked="true"]::after{transform:translateX(20px)}
+.btn-linea{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--lav-2);font-weight:600;color:var(--morado)}
+
+.aviso-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--indigo);color:#fff;padding:11px 16px;border-radius:14px;font-size:13.5px;opacity:0;transition:all .25s;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}
+.aviso-toast.ver{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .chulo path{stroke-dashoffset:0}
+}
+
+/* ---------- escritorio: la misma app en vista dividida ---------- */
+@media (min-width:1024px){
+  body{font-size:15px}
+  .barra{display:flex;align-items:center;gap:24px;height:76px;padding:0 32px;max-width:1440px;margin:0 auto}
+  .barra .logo{color:var(--txt);font-size:20px}
+  .nav{display:flex;gap:2px;background:var(--sup);padding:4px;border-radius:16px;box-shadow:0 1px 2px rgba(23,11,77,.06);margin-left:20px}
+  .nav button{padding:9px 16px;border-radius:12px;font-weight:600;font-size:14px;color:var(--txt-2);display:flex;align-items:center;gap:8px}
+  .nav button[aria-current="page"]{background:var(--lav-4);color:var(--morado)}
+  .barra .belo{background:var(--sup);color:var(--txt);box-shadow:0 1px 2px rgba(23,11,77,.06);padding:8px 14px 8px 12px;font-size:13px}
+  .empresa{font-size:13.5px;color:var(--txt-2);font-weight:500}
+  .barra .avatar{background:var(--morado);color:#fff;width:38px;height:38px}
+  .tabs,.marca,.cerrar,.asa{display:none!important}
+  .app{display:grid;grid-template-columns:440px minmax(0,1fr);gap:24px;padding:0 32px 32px;max-width:1440px;margin:0 auto;align-items:start}
+  .lista{padding-bottom:0}
+  .hero{border-radius:32px;padding:26px 26px 70px}
+  .saldo-et{margin-top:0}
+  .tasa{margin:-48px 18px 0;width:calc(100% - 36px)}
+  .monedas{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 0;padding:0;overflow:visible}
+  .pildora{flex-direction:column;align-items:flex-start;gap:8px;border-radius:20px;padding:12px}
+  .pildora .moneda-ic{width:26px;height:26px;font-size:9px}
+  .agente{padding:24px 6px 0}
+  .detalle{position:sticky;top:12px;inset:auto;z-index:1;pointer-events:auto;height:calc(100vh - 100px);min-height:640px}
+  .velo{display:none}
+  .hoja{position:relative;height:100%;max-height:none;border-radius:32px;transform:none!important;box-shadow:var(--sombra-1);transition:none}
+  .cuerpo{padding:30px 34px 24px}
+  .pie{padding:16px 34px 22px;border-radius:0 0 32px 32px}
+  .monto{font-size:76px}
+  .aviso-toast{bottom:32px}
+  .item.principal{margin-bottom:4px}
+}
+@media (min-width:1200px){
+  .prop-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}
+  .prop-grid .filas{margin-top:0}
+  .lado{padding-top:4px}
+  .lado h3{margin-bottom:12px}
+  .pie-prop{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center}
+  .pie-prop .desliza{margin-top:0}
+  .pie-prop .nota-belo{grid-column:2;margin-top:-16px}
+}
+</style>
+</head>
+<body>
+
+<header class="barra" aria-label="Tino">
+  <div class="logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#5B2FE0"/><circle cx="13" cy="16" r="6.5" fill="#fff"/><circle cx="19.5" cy="16" r="6.5" fill="#00E5A0" style="mix-blend-mode:multiply"/><circle cx="19.5" cy="16" r="6.5" fill="none" stroke="#5B2FE0" stroke-width="0"/></svg>
+    Tino
+  </div>
+  <nav class="nav" aria-label="Secciones">
+    <button type="button" data-ir="propuesta" aria-current="page">Hoy</button>
+    <button type="button" data-ir="tasa">Tasa</button>
+    <button type="button" data-ir="pagos">Pagos</button>
+    <button type="button" data-ir="reglas">Reglas</button>
+  </nav>
+  <span style="flex:1"></span>
+  <span class="belo"><span class="punto"></span>Conectado a Belo</span>
+  <span class="empresa">Talleres Quimbaya SAS</span>
+  <span class="avatar" aria-hidden="true">TQ</span>
+</header>
+
+<div class="app" id="app">
+<main class="lista" id="lista">
+  <section class="hero" aria-label="Saldo">
+    <div class="marca">
+      <div class="logo">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#fff"/><circle cx="13" cy="16" r="6.5" fill="#5B2FE0"/><circle cx="19.5" cy="16" r="6.5" fill="#00E5A0" style="mix-blend-mode:multiply"/></svg>
+        Tino
+      </div>
+      <span class="belo"><span class="punto"></span>Conectado a Belo</span>
+      <span class="avatar" aria-label="Talleres Quimbaya SAS">TQ</span>
+    </div>
+    <p class="saldo-et">Saldo total, en pesos</p>
+    <p class="saldo">$228.500.000<small>aprox.</small></p>
+
+    <div class="cobertura" id="cobertura" aria-live="polite">
+      <div class="cob-tit"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="#170B33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="cobTxt">Pagos de 30 días cubiertos</span></div>
+      <div class="seg" id="cobSeg" role="img"></div>
+      <div class="ley" id="cobLey"></div>
+    </div>
+
+    <div class="monedas" role="group" aria-label="Monedas">
+      <button class="pildora" type="button" data-mon="cop" aria-pressed="true">
+        <span class="moneda-ic" aria-hidden="true" style="background:linear-gradient(#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)"></span>
+        <span class="mon"><b class="num">$184,6 M</b><span>14,23 % al año</span></span>
+      </button>
+      <button class="pildora" type="button" data-mon="usd" aria-pressed="false">
+        <span class="moneda-ic" aria-hidden="true" style="background:#26A17B;color:#fff">US$</span>
+        <span class="mon"><b class="num">US$ 12.480</b><span>10 % al año</span></span>
+      </button>
+      <button class="pildora" type="button" data-mon="mxn" aria-pressed="false">
+        <span class="moneda-ic" aria-hidden="true" style="background:linear-gradient(90deg,#006847 0 33%,#fff 33% 66%,#CE1126 66%)"></span>
+        <span class="mon"><b class="num">MX$ 0</b><span>4,50 % al año</span></span>
+      </button>
+    </div>
+  </section>
+
+  <button class="tasa" type="button" id="tasaW" data-ir="tasa" aria-label="Dólar hoy 3.519,54 pesos, 1,44 % por debajo del promedio de 7 días. Ver la tasa">
+    <div class="tasa-fila">
+      <div>
+        <div class="tasa-et"><span class="punto"></span><span>Dólar hoy, <span id="hace">hace 2 min</span></span></div>
+        <div class="tasa-valor num">3.519,54<small>COP</small></div>
+        <span class="chip chip-baja"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5v7M2 5.6 5 8.5 8 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>1,44 % bajo el promedio</span>
+      </div>
+      <svg class="spark" id="spark" width="112" height="64" aria-hidden="true"></svg>
+    </div>
+    <div class="cerca"><span>Tu regla: <b class="num">3.499,58</b></span><span class="riel" aria-hidden="true"><span style="width:72%"></span></span><span>faltan <b class="num">19,96</b></span></div>
+  </button>
+
+  <section class="agente" aria-labelledby="agTit">
+    <div class="ag-cab">
+      <span class="ag-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5c.5 3.2 1.8 4.6 5 5.2-3.2.6-4.5 2-5 5.3-.5-3.3-1.8-4.7-5-5.3 3.2-.6 4.5-2 5-5.2z" fill="#00E5A0"/></svg></span>
+      <h2 id="agTit">Tu agente</h2>
+      <span class="chip chip-menta">Vigilando</span>
+    </div>
+    <div class="pulso">
+      <p><b>31 revisiones hoy.</b> El dólar se acerca a tu regla de compra.</p>
+      <div class="pulso-graf" id="pulsoBox"><svg id="pulso" width="164" height="40" role="img" aria-label="Distancia al umbral de compra en cada revisión de hoy, de 1,10 % a 1,44 % de un umbral de 2 %"></svg><div class="tip" id="pulsoTip"></div></div>
+    </div>
+
+    <ul class="feed" id="feed">
+      <li><button class="item principal" type="button" data-ir="propuesta" id="itemProp">
+        <span class="ic" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" fill="none" stroke="#EEE9FD" stroke-width="4"/><circle id="anillo" cx="21" cy="21" r="18" fill="none" stroke="#5B2FE0" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="31.7" transform="rotate(-90 21 21)"/><path d="M15 18h11l-3-3M27 24H16l3 3" fill="none" stroke="#170B33" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="item-txt"><span class="item-tit">Convertir $23.000.000 a dólares</span><span class="item-est" id="estProp"><span class="est est-espera">En espera</span>falta 0,56 % para tu regla</span></span>
+        <svg class="flecha" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></li>
+      <li><button class="item" type="button" data-ir="pagos">
+        <span class="ic ic-aviso" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2.5 16 15H2z" fill="none" stroke="#9C6200" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7.2v3.6" stroke="#9C6200" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="12.9" r=".95" fill="#9C6200"/></svg></span>
+        <span class="item-txt"><span class="item-tit">Nómina y prima del 30/12</span><span class="item-est"><span class="est est-aviso">Aviso</span>cuenta con el cobro del 10/12</span></span>
+        <svg class="flecha" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></li>
+      <li><button class="item" type="button" data-ir="pagos">
+        <span class="ic ic-ok" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.4 7.4 12.6 14 5.6" fill="none" stroke="#007A55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="item-txt"><span class="item-tit">Apartar US$ 8.200 para Herrajes</span><span class="item-est"><span class="est est-ok">Aprobada</span>cubre el pago del 4/12</span></span>
+        <svg class="flecha" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></li>
+      <li><button class="item" type="button" data-ir="pagos">
+        <span class="ic ic-entra" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 3v10M5 9.2 9 13.2l4-4" fill="none" stroke="#0072C2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 15.5h11" stroke="#0072C2" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="item-txt"><span class="item-tit">Cobro del distribuidor CDMX</span><span class="item-est"><span class="est est-entra">Entra el 4/12</span>US$ 15.000</span></span>
+        <svg class="flecha" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></li>
+    </ul>
+    <p class="pie-lista">Nada se mueve sin ti: cada conversión la confirmas en Belo con tu código.</p>
+  </section>
+</main>
+
+<aside class="detalle" id="detalle" aria-hidden="true">
+  <div class="velo" id="velo"></div>
+  <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTit">
+    <div class="asa" id="asa"><span></span></div>
+    <button class="cerrar" type="button" id="cerrar" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8" stroke="#170B33" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <h2 class="oculto" id="hojaTit">Detalle</h2>
+
+    <!-- PROPUESTA -->
+    <div class="vista" data-vista="propuesta" id="vProp">
+      <div class="hoja-scroll">
+        <div class="cuerpo prop-normal">
+          <div class="prop-cab">
+            <span class="estado-prop" id="estadoProp"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#D6CCFF" stroke-width="3"/><circle cx="11" cy="11" r="8.5" fill="none" stroke="#5B2FE0" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.4" stroke-dashoffset="15" transform="rotate(-90 11 11)"/></svg><span id="estadoTxt">En espera: el dólar va en 1,44 % de tu 2 %</span></span>
+            <div class="conv">Conviertes</div>
+            <p class="monto">$23.000.000</p>
+            <div class="recibes"><span class="moneda-ic" style="background:#26A17B;color:#fff" aria-hidden="true">US$</span>Recibes ≈ US$ 6.535</div>
+            <p class="porque">Es un tercio de tu excedente y no lo necesitas antes del 30/12.</p>
+          </div>
+
+          <div class="prop-grid">
+            <div class="bloque">
+              <h3>Si el dólar se mueve</h3>
+              <div class="segm" role="group" aria-label="Escenario">
+                <button type="button" data-v="3650" aria-pressed="true">Sube a 3.650</button>
+                <button type="button" data-v="3437.11" aria-pressed="false">Se queda</button>
+                <button type="button" data-v="3350" aria-pressed="false">Baja a 3.350</button>
+              </div>
+              <div class="lectura" aria-live="polite"><span class="res pos num" id="escRes">+$853.000</span><span id="escTxt">vuelves a $23.853.000</span></div>
+              <div class="esc-graf" id="escBox"><svg id="esc" height="206" role="slider" tabindex="0" aria-label="Dólar de venta al volver a pesos" aria-valuemin="3300" aria-valuemax="3700" aria-valuenow="3650"></svg></div>
+              <p class="pista">Arrastra sobre la gráfica para probar otro precio de venta.</p>
+            </div>
+
+            <div class="lado bloque">
+                            <div class="filas">
+                <div class="fila"><span class="et">Costo de ida y vuelta</span><span class="val num">2,4 %<small>$539.000 si nada cambia</small></span></div>
+                <div class="fila"><span class="et">Rendimiento que dejas</span><span class="val num">≈ $40.000<small>15 días, 14,23 % contra 10 %</small></span></div>
+                <div class="fila"><span class="et">Al volver a pesos</span><span class="val">Por proveedor<small>$198.000 más que a banco</small></span></div>
+              </div>
+              <div class="riesgo">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5 16 15H2z" fill="none" stroke="#9C6200" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7.2v3.6" stroke="#9C6200" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="12.9" r=".95" fill="#9C6200"/></svg>
+                <p>Si la venta baja a <b class="num">3.334</b> (−3 %), te aviso para volver a pesos antes del 30/12.<small>Son escenarios con tus números, no una predicción.</small></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exito" id="exito" role="status">
+          <div class="chulo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 20.5 17.5 27 29.5 14" fill="none" stroke="#170B33" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Aprobada</h3>
+          <p>Abre Belo y confirma con tu código. Tienes <b id="exitoSeg">60 s</b> antes de que se renueve el precio.</p>
+          <div class="resumen">
+            <div class="fila"><span class="et">Conviertes</span><span class="val num">$23.000.000</span></div>
+            <div class="fila"><span class="et">Recibes</span><span class="val num">≈ US$ 6.535</span></div>
+            <div class="fila"><span class="et">Tasa</span><span class="val num">1 USDT = 3.519,54 COP</span></div>
+          </div>
+          <button class="btn btn-1" type="button" id="abrirBelo">Abrir Belo</button>
+          <button class="btn btn-2" type="button" id="deshacer">Cancelar la aprobación</button>
+        </div>
+      </div>
+
+      <div class="pie prop-normal" id="pieProp">
+        <div class="pie-prop">
+          <div class="cotiz" id="cotiz">
+            <div class="reloj" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#EEE9FD" stroke-width="4"/><circle id="relojArco" cx="22" cy="22" r="19" fill="none" stroke="#5B2FE0" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><span id="relojTxt">60</span></div>
+            <div class="q"><b class="num">1 USDT = 3.519,54 COP</b><span id="cotizTxt">El precio se actualizará en 60 s</span></div>
+          </div>
+          <div class="desliza" id="desliza">
+            <div class="relleno" id="relleno"></div>
+            <div class="rotulo" id="rotulo">Desliza para aprobar</div>
+            <button class="perilla" type="button" id="perilla" aria-label="Aprobar la conversión de $23.000.000 a dólares. También con Enter."><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <p class="nota-belo">Terminas en la app de Belo con tu código.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASA -->
+    <div class="vista" data-vista="tasa">
+      <div class="hoja-scroll"><div class="cuerpo">
+        <div class="tasa-et"><span class="punto"></span>Comprar 1 dólar te cuesta</div>
+        <div class="t-cab"><div class="tasa-valor num">3.519,54<small>COP</small></div><span class="chip chip-baja" style="margin-bottom:8px">−92,46 desde el pico del miércoles</span></div>
+        <div class="rango" role="group" aria-label="Rango de tiempo">
+          <button type="button" data-r="24" aria-pressed="false">24 h</button>
+          <button type="button" data-r="72" aria-pressed="false">3 días</button>
+          <button type="button" data-r="168" aria-pressed="true">7 días</button>
+        </div>
+        <div class="leyenda">
+          <span><i class="lk" style="background:#5B2FE0"></i>Compra</span>
+          <span><i class="lk" style="background:#0099FF"></i>Venta por proveedor</span>
+          <span><i class="lk lk-banda"></i>Costo de ir y volver</span>
+          <span><i class="lk" style="background:#9C97AE;height:1px"></i>Promedio 7 días</span>
+          <span><i class="lk" style="background:repeating-linear-gradient(90deg,#00B37E 0 4px,transparent 4px 7px)"></i>Tu regla de compra</span>
+        </div>
+        <div class="t-graf" id="tBox"><svg id="tGraf" height="260" role="img" aria-label="Dólar en pesos, compra y venta por proveedor. Hay una tabla con los valores debajo."></svg><div class="tip" id="tTip"></div></div>
+        <div class="cifras">
+          <div class="cifra"><span>Promedio 7 días</span><b class="num">3.571,00</b><small>1,44 % abajo</small></div>
+          <div class="cifra"><span>Tu regla</span><b class="num">3.499,58</b><small>faltan 19,96</small></div>
+          <div class="cifra"><span>Para empatar</span><b class="num">2,4 %</b><small>3,3 % a banco</small></div>
+        </div>
+        <p class="via">Vender por proveedor paga <b class="num">3.437,11</b>; directo a banco, <b class="num">3.406,82</b>.</p>
+        <details class="tabla"><summary>Ver como tabla</summary><table id="tTabla"><thead><tr><th>Día</th><th>Compra</th><th>Venta prov.</th><th>Venta banco</th></tr></thead><tbody></tbody></table></details>
+      </div></div>
+    </div>
+
+    <!-- PAGOS -->
+    <div class="vista" data-vista="pagos">
+      <div class="hoja-scroll"><div class="cuerpo">
+        <h3 class="h-vista">Pagos de diciembre</h3>
+        <p class="sub">Todo cubierto. La prima del 30/12 cuenta con el cobro del 10/12.</p>
+        <ul class="pagos">
+          <li class="pago"><span class="dia"><b>1</b><span>dic</span></span><span class="pago-txt"><b>Arriendo bodega</b><span class="est est-ok">Cubierto en pesos</span></span><span class="val num">$9.800.000</span></li>
+          <li class="pago"><span class="dia"><b>4</b><span>dic</span></span><span class="pago-txt"><b>Herrajes Dongguan</b><span class="est est-ok">Cubierto en dólares</span></span><span class="val num">US$ 8.200</span></li>
+          <li class="pago entra"><span class="dia"><b>4</b><span>dic</span></span><span class="pago-txt"><b>Cobro distribuidor CDMX</b><span class="est est-entra">Entrada esperada</span></span><span class="val num">+US$ 15.000</span></li>
+          <li class="pago entra"><span class="dia"><b>10</b><span>dic</span></span><span class="pago-txt"><b>Cliente Bogotá</b><span class="est est-entra">Entrada esperada</span></span><span class="val num">+$52.000.000</span></li>
+          <li class="pago"><span class="dia"><b>15</b><span>dic</span></span><span class="pago-txt"><b>Nómina quincena</b><span class="est est-ok">Cubierto en pesos</span></span><span class="val num">$61.300.000</span></li>
+          <li class="pago"><span class="dia"><b>20</b><span>dic</span></span><span class="pago-txt"><b>Madera Risaralda</b><span class="est est-ok">Cubierto en pesos</span></span><span class="val num">$27.450.000</span></li>
+          <li class="pago"><span class="dia"><b>30</b><span>dic</span></span><span class="pago-txt"><b>Nómina quincena y prima</b><span class="est est-aviso">Con el cobro del 10/12</span></span><span class="val num">$118.900.000</span></li>
+        </ul>
+      </div></div>
+    </div>
+
+    <!-- REGLAS -->
+    <div class="vista" data-vista="reglas">
+      <div class="hoja-scroll"><div class="cuerpo">
+        <h3 class="h-vista">Tus reglas</h3>
+        <p class="sub">El agente solo sugiere lo que cumple con esto.</p>
+        <ul class="reglas">
+          <li class="regla"><span class="regla-txt"><b>La plata de los pagos de 30 días no se toca, y quedan $17.000.000 de reserva</b><span>Siempre activa</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Reserva y pagos de 30 días"></button></li>
+          <li class="regla"><span class="regla-txt"><b>Sugiéreme comprar dólares si están 2 % bajo el promedio de 7 días</b><span>Hoy va en 1,44 %</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Comprar al 2 % bajo el promedio"></button></li>
+          <li class="regla"><span class="regla-txt"><b>Sugiéreme vender dólares si están 2 % sobre el promedio de 7 días</b><span>Se activó 1 vez en noviembre</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Vender al 2 % sobre el promedio"></button></li>
+          <li class="regla"><span class="regla-txt"><b>Solo si la ganancia esperada supera el costo de ida y vuelta</b><span>Frenó 3 sugerencias en noviembre</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Ganancia sobre el costo"></button></li>
+          <li class="regla"><span class="regla-txt"><b>Por partes: máximo un tercio del excedente por vez</b><span>Hoy, hasta $23.000.000</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Convertir por partes"></button></li>
+          <li class="regla"><span class="regla-txt"><b>Si compré dólares y caen 3 %, avísame para volver a pesos</b><span>Sin dólares comprados ahora</span></span><button class="interruptor" type="button" role="switch" aria-checked="true" aria-label="Aviso de caída del 3 %"></button></li>
+        </ul>
+        <button class="btn-linea" type="button" id="nuevaRegla"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Escribir una regla</button>
+      </div></div>
+    </div>
+  </div>
+</aside>
+</div>
+
+<nav class="tabs" aria-label="Secciones">
+  <button class="tab" type="button" data-ir="hoy" aria-current="page"><span class="tab-ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 9.5 11 4l7 5.5V18a1 1 0 0 1-1 1h-3.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>Hoy</button>
+  <button class="tab" type="button" data-ir="tasa"><span class="tab-ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 15.5 8 10l3.5 3.5L19 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Tasa</button>
+  <button class="tab" type="button" data-ir="pagos"><span class="tab-ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3.5" y="5" width="15" height="13.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h15M8 3v4M14 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Pagos</button>
+  <button class="tab" type="button" data-ir="reglas"><span class="tab-ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 7h12M5 15h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.7"/><circle cx="14" cy="15" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.7"/></svg></span>Reglas</button>
+</nav>
+
+<div class="aviso-toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+// [hora desde sáb 21/11 14:00, compra, venta por proveedor, venta directo a banco] cada 2 h
+const S=[[0,3546,3470.11,3433.09],[2,3542.7,3462.47,3434.16],[4,3549.67,3461.49,3437.06],[6,3546.04,3462.81,3432.91],[8,3546.44,3463.84,3435.28],[10,3551.11,3472.01,3435.19],[12,3550.77,3472.78,3438.42],[14,3550.29,3465.97,3433.2],[16,3554.04,3472.54,3444.74],[18,3554.59,3475.43,3438.33],[20,3553,3468.55,3438.72],[22,3554.85,3471.97,3443.92],[24,3559.84,3479.28,3442.76],[26,3564.97,3488.52,3454.17],[28,3572.2,3487.52,3455.6],[30,3573.64,3496.97,3460.53],[32,3578.57,3489.29,3463.82],[34,3581,3502.98,3465.22],[36,3582.15,3491.75,3469.45],[38,3581.25,3491.7,3471.82],[40,3575.54,3488.77,3457.82],[42,3578.53,3488.37,3466.31],[44,3575.53,3496.63,3457.9],[46,3577.29,3487.17,3460.33],[48,3575.29,3484.48,3457.66],[50,3569.67,3487.12,3458.06],[52,3572,3486.76,3462.8],[54,3573.31,3483.24,3455.41],[56,3579.32,3497.69,3460.77],[58,3581.98,3505.31,3465.57],[60,3586.35,3495.95,3471.05],[62,3590.18,3503.6,3475.19],[64,3595.67,3506.45,3481.32],[66,3594,3503.75,3473.62],[68,3597.16,3514.06,3478.69],[70,3594.25,3510.04,3482.2],[72,3595.28,3517.65,3485.06],[74,3600.42,3511.46,3489.43],[76,3598.77,3516.7,3483.06],[78,3599.53,3517.08,3484.65],[80,3602.62,3524,3488.64],[82,3605.56,3525.88,3489.39],[84,3606.5,3521.38,3486.49],[86,3607.8,3530.83,3488.8],[88,3610.2,3517.9,3491.03],[90,3608.9,3524.1,3495.41],[92,3612,3522.26,3494.83],[94,3609.1,3525.01,3496.1],[96,3605.8,3520.95,3493.05],[98,3604.41,3513.4,3488.32],[100,3603.54,3513.3,3492.04],[102,3600.95,3521.6,3480.73],[104,3600,3513.01,3487.09],[106,3596.95,3508.08,3483.32],[108,3589.85,3500.41,3475.16],[110,3589.36,3505.24,3477.4],[112,3584,3505.86,3466.11],[114,3579.61,3490.5,3467.61],[116,3578.5,3491.08,3465.7],[118,3573.86,3485.06,3460.19],[120,3571.2,3494.77,3462.06],[122,3568.53,3491.69,3453.72],[124,3562.38,3481.93,3445.09],[126,3561,3480.28,3445.56],[128,3557.99,3467.77,3444.21],[130,3557.96,3471.05,3447.6],[132,3554.76,3469.4,3441.07],[134,3552.77,3473.28,3441.59],[136,3550.85,3467.8,3435.91],[138,3548.49,3466.04,3437.06],[140,3549,3466.08,3435.33],[142,3548.22,3470.62,3433.3],[144,3546.23,3458.76,3432.79],[146,3540.05,3456.36,3429.81],[148,3540.93,3454.2,3428.96],[150,3534.27,3457.16,3420.41],[152,3534.54,3453.44,3424.64],[154,3531,3448.21,3413.54],[156,3530.75,3449.63,3421.33],[158,3527.91,3440.58,3411.48],[160,3523.69,3438.04,3413.67],[162,3520.77,3441.44,3410.89],[164,3519.54,3437.11,3406.82]];
+const PROM=3571, REGLA_C=3499.58, AVISO=3334, USD_REC=6535, MONTO=23000000;
+const H0=new Date(2026,10,21,14,0);
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const nf2=new Intl.NumberFormat("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0=new Intl.NumberFormat("es-CO",{maximumFractionDigits:0});
+const pesos=v=>(v<0?"−":"")+"$"+nf0.format(Math.abs(v));
+const fecha=h=>new Date(H0.getTime()+h*3600e3);
+const hora=d=>{let h=d.getHours(),ap=h<12?"a. m.":"p. m.";h=h%12||12;return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap};
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a){const t=el("text",Object.assign({x,y},a||{}),p);t.textContent=s;return t}
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esEscritorio=()=>matchMedia("(min-width:1024px)").matches;
+const toast=$("#toast");let tT;
+function avisar(m){toast.textContent=m;toast.classList.add("ver");clearTimeout(tT);tT=setTimeout(()=>toast.classList.remove("ver"),2600)}
+
+/* ---------- cobertura por moneda ---------- */
+const COB={
+  cop:{tit:"Pagos de 30 días cubiertos",partes:[["Pagos",98.55,"rgba(255,255,255,.92)","$98,6 M"],["Reserva",17,"rgba(255,255,255,.42)","$17 M"],["Libre",69.05,"#00E5A0","$69 M"]]},
+  usd:{tit:"Herrajes del 4/12 cubierto",partes:[["Herrajes",8.2,"rgba(255,255,255,.92)","US$ 8.200"],["Libre",4.28,"#00E5A0","US$ 4.280"]]},
+  mxn:{tit:"Sin saldo, cobro esperado el 4/12",partes:[]}
+};
+function cobertura(m){
+  const c=COB[m];$("#cobTxt").textContent=c.tit;
+  const seg=$("#cobSeg"),ley=$("#cobLey");seg.textContent="";ley.textContent="";
+  c.partes.forEach(p=>{const s=document.createElement("span");s.style.flexGrow=p[1];s.style.background=p[2];seg.appendChild(s);
+    const l=document.createElement("span");const i=document.createElement("i");i.style.background=p[2];l.appendChild(i);l.appendChild(document.createTextNode(p[0]+" "));const b=document.createElement("b");b.textContent=p[3];l.appendChild(b);ley.appendChild(l)});
+  if(!c.partes.length){const l=document.createElement("span");l.textContent="Entran US$ 15.000 del distribuidor CDMX el 4/12";ley.appendChild(l)}
+  seg.setAttribute("aria-label",c.partes.map(p=>p[0]+" "+p[3]).join(", ")||"Sin saldo");
+  $(".cob-tit .ok").style.visibility=m==="mxn"?"hidden":"visible";
+}
+$$(".pildora").forEach(b=>b.addEventListener("click",()=>{$$(".pildora").forEach(x=>x.setAttribute("aria-pressed",x===b));cobertura(b.dataset.mon)}));
+cobertura("cop");
+
+/* ---------- sparkline de la tasa ---------- */
+(function(){
+  const s=$("#spark"),W=112,H=64,p=6;const v=S.map(d=>d[1]);
+  const mn=Math.min(...v,REGLA_C)-4,mx=Math.max(...v)+4;
+  const x=i=>p+i/(v.length-1)*(W-2*p), y=d=>p+(mx-d)/(mx-mn)*(H-2*p);
+  el("line",{x1:p,x2:W-p,y1:y(PROM),y2:y(PROM),stroke:"#E7E3F7","stroke-width":1},s);
+  el("line",{x1:p,x2:W-p,y1:y(REGLA_C),y2:y(REGLA_C),stroke:"#00B37E","stroke-width":1.2,"stroke-dasharray":"3 3"},s);
+  let d=v.map((q,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(q).toFixed(1)).join("");
+  el("path",{d:d+`L${W-p} ${H}L${p} ${H}Z`,fill:"rgba(91,47,224,.10)"},s);
+  el("path",{d,fill:"none",stroke:"#5B2FE0","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"},s);
+  el("circle",{cx:x(v.length-1),cy:y(v[v.length-1]),r:4.5,fill:"#5B2FE0",stroke:"#fff","stroke-width":2},s);
+})();
+
+/* ---------- pulso del agente: revisiones de hoy ---------- */
+(function(){
+  const s=$("#pulso"),tip=$("#pulsoTip"),N=31,W=164,H=40,bw=3,gap=(W-N*bw)/(N-1);
+  const interp=h=>{for(let i=1;i<S.length;i++){if(S[i][0]>=h){const a=S[i-1],b=S[i],t=(h-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t}}return S[S.length-1][1]};
+  const datos=[];for(let k=0;k<N;k++){const h=Math.min(164,154+k/3);const c=interp(h);datos.push({c,pct:(1-c/PROM)*100,t:new Date(2026,10,28,0,12+20*k)})}
+  el("line",{x1:0,x2:W,y1:1,y2:1,stroke:"#00B37E","stroke-width":1,"stroke-dasharray":"2 3"},s);
+  datos.forEach((d,i)=>{const h=Math.max(3,d.pct/2*(H-4));const x=i*(bw+gap);
+    const r=el("rect",{x,y:H-h,width:bw,height:h,rx:1.5,fill:i===N-1?"#5B2FE0":"#C9BDF5"},s);d.r=r;d.x=x});
+  const hit=el("rect",{x:0,y:0,width:W,height:H,fill:"transparent"},s);
+  let ult=null;
+  function mostrar(cx){const r=s.getBoundingClientRect();const i=Math.max(0,Math.min(N-1,Math.round((cx-r.left)/(bw+gap))));const d=datos[i];
+    if(ult&&ult!==d.r)ult.setAttribute("fill",ult===datos[N-1].r?"#5B2FE0":"#C9BDF5");d.r.setAttribute("fill",i===N-1?"#5B2FE0":"#7B46E3");ult=d.r;
+    tip.textContent="";const a=document.createElement("div");a.className="t-v";a.textContent=nf2.format(d.pct)+" % bajo el promedio";const b=document.createElement("div");b.className="t-h";b.textContent=hora(d.t)+", compra "+nf2.format(d.c);tip.append(b,a);
+    tip.style.left=Math.min(Math.max(d.x-80,-120),W-150)+"px";tip.style.top="-58px";tip.classList.add("ver")}
+  function ocultar(){tip.classList.remove("ver");if(ult)ult.setAttribute("fill",ult===datos[N-1].r?"#5B2FE0":"#C9BDF5")}
+  s.addEventListener("pointermove",e=>mostrar(e.clientX));s.addEventListener("pointerdown",e=>mostrar(e.clientX));
+  s.addEventListener("pointerleave",ocultar);
+})();
+
+/* ---------- reloj de revisión ---------- */
+let minutos=2;setInterval(()=>{minutos++;if(minutos>=20){minutos=0}$("#hace").textContent=minutos===0?"ahora":"hace "+minutos+" min"},60000);
+
+/* ---------- gráfica de escenarios ---------- */
+const esc={v:3650};
+function dibujarEsc(){
+  const s=$("#esc"),W=$("#escBox").clientWidth||340,H=206;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.textContent="";
+  const L=4,R=4,T=42,B=24,x0=3300,x1=3700,y0=-1500000,y1=1300000;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=r=>T+(y1-r)/(y1-y0)*(H-T-B);
+  const f=v=>USD_REC*v-MONTO;
+  const defs=el("defs",{},s);
+  const cpA=el("clipPath",{id:"arriba"},defs);el("rect",{x:0,y:0,width:W,height:Y(0)},cpA);
+  const cpB=el("clipPath",{id:"abajo"},defs);el("rect",{x:0,y:Y(0),width:W,height:H},cpB);
+  // ejes
+  [3300,3400,3500,3600,3700].forEach((v,i)=>{txt(s,Math.min(Math.max(X(v),16),W-16),H-6,nf0.format(v),{"font-size":11,fill:"#6E6887","text-anchor":"middle"})});
+  const area=`M${X(x0)} ${Y(f(x0))}L${X(x1)} ${Y(f(x1))}L${X(x1)} ${Y(0)}L${X(x0)} ${Y(0)}Z`;
+  el("path",{d:area,fill:"rgba(0,179,126,.14)","clip-path":"url(#arriba)"},s);
+  el("path",{d:area,fill:"rgba(232,96,60,.12)","clip-path":"url(#abajo)"},s);
+  el("line",{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:"#D9D4EE","stroke-width":1},s);
+  // marcas de referencia
+  const marcas=[[AVISO,"aviso 3.334"],[3437.11,"hoy 3.437"],[MONTO/USD_REC,"empate 3.520"]];
+  marcas.forEach(([v,t],i)=>{const ty=i===1?T-6:T-24;el("line",{x1:X(v),x2:X(v),y1:ty+4,y2:H-B,stroke:"#E7E3F7","stroke-width":1},s);txt(s,i===0?X(v)-3:X(v),ty,t,{"font-size":11,fill:"#6E6887","text-anchor":i===0?"start":"middle","font-weight":500})});
+  const ln=`M${X(x0)} ${Y(f(x0))}L${X(x1)} ${Y(f(x1))}`;
+  el("path",{d:ln,stroke:"#00B37E","stroke-width":2.5,fill:"none","stroke-linecap":"round","clip-path":"url(#arriba)"},s);
+  el("path",{d:ln,stroke:"#E8603C","stroke-width":2.5,fill:"none","stroke-linecap":"round","clip-path":"url(#abajo)"},s);
+  txt(s,L+2,Y(0)-8,"ganas",{"font-size":11,fill:"#007A55","font-weight":600});
+  txt(s,W-R,Y(0)+16,"pierdes",{"font-size":11,fill:"#B5401F","font-weight":600,"text-anchor":"end"});
+  // cursor
+  const r=f(esc.v),col=r>=0?"#00B37E":"#E8603C";
+  el("line",{x1:X(esc.v),x2:X(esc.v),y1:Y(r),y2:Y(0),stroke:col,"stroke-width":2,"stroke-dasharray":"0"},s);
+  el("circle",{cx:X(esc.v),cy:Y(r),r:14,fill:col,opacity:.16},s);
+  el("circle",{cx:X(esc.v),cy:Y(r),r:7,fill:col,stroke:"#fff","stroke-width":2.5},s);
+  esc.X=X;esc.W=W;esc.L=L;esc.R=R;
+}
+function ponerEsc(v,desdePreset){
+  esc.v=Math.max(3300,Math.min(3700,v));const r=USD_REC*esc.v-MONTO;const rr=Math.round(r/1000)*1000;
+  const res=$("#escRes");res.textContent=(rr>0?"+":"")+pesos(rr);res.className="res num "+(rr>=0?"pos":"neg");
+  $("#escTxt").textContent=(Math.abs(esc.v-3437.11)<1?"si se queda en 3.437,11, ":"con la venta en "+nf0.format(esc.v)+", ")+"vuelves a "+pesos(Math.round((MONTO+r)/1000)*1000);
+  const s=$("#esc");s.setAttribute("aria-valuenow",Math.round(esc.v));s.setAttribute("aria-valuetext","Venta "+nf0.format(esc.v)+": "+res.textContent);
+  if(!desdePreset)$$(".segm button").forEach(b=>b.setAttribute("aria-pressed",Math.abs(+b.dataset.v-esc.v)<1));
+  dibujarEsc();
+}
+$$(".segm button").forEach(b=>b.addEventListener("click",()=>{$$(".segm button").forEach(x=>x.setAttribute("aria-pressed",x===b));ponerEsc(+b.dataset.v,true)}));
+(function(){const s=$("#esc");let arr=false;
+  const mover=e=>{const r=s.getBoundingClientRect();const px=(e.clientX-r.left)*(esc.W/r.width);const v=3300+(px-esc.L)/(esc.W-esc.L-esc.R)*400;ponerEsc(Math.round(v/5)*5)};
+  s.addEventListener("pointerdown",e=>{arr=true;s.setPointerCapture(e.pointerId);mover(e)});
+  s.addEventListener("pointermove",e=>{if(arr)mover(e)});
+  s.addEventListener("pointerup",()=>arr=false);s.addEventListener("pointercancel",()=>arr=false);
+  s.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowUp"){ponerEsc(esc.v+10);e.preventDefault()}if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ponerEsc(esc.v-10);e.preventDefault()}});
+})();
+
+/* ---------- gráfica de la tasa ---------- */
+let rango=168;
+function dibujarTasa(){
+  const box=$("#tBox"),s=$("#tGraf"),tip=$("#tTip");const W=box.clientWidth||340,H=260;
+  if(!W)return;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.textContent="";
+  const D=S.filter(d=>d[0]>=164-rango);
+  const L=4,R=46,T=12,B=26;
+  const vals=D.flatMap(d=>[d[1],d[2]]).concat([REGLA_C,PROM]);
+  let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.08;mn-=pad;mx+=pad;
+  const X=h=>L+(h-D[0][0])/(D[D.length-1][0]-D[0][0])*(W-L-R), Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+  // grilla
+  const paso=(mx-mn)>150?50:25;for(let g=Math.ceil(mn/paso)*paso;g<=mx;g+=paso){el("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:"#F1EDFB","stroke-width":1},s);txt(s,W-R+6,Y(g)+4,nf0.format(g),{"font-size":11,fill:"#6E6887"})}
+  // eje x
+  D.forEach(d=>{const f=fecha(d[0]);let et=null;
+    if(rango>24){if(f.getHours()===0)et=DIAS[f.getDay()]+" "+f.getDate()}else if(f.getHours()%6===0)et=hora(f).replace(":00","");
+    if(et){el("line",{x1:X(d[0]),x2:X(d[0]),y1:T,y2:H-B,stroke:"#F7F5FC","stroke-width":1},s);txt(s,X(d[0]),H-8,et,{"font-size":11,fill:"#6E6887","text-anchor":"middle"})}});
+  // banda de costo
+  const top=D.map((d,i)=>(i?"L":"M")+X(d[0]).toFixed(1)+" "+Y(d[1]).toFixed(1)).join("");
+  const bot=D.slice().reverse().map(d=>"L"+X(d[0]).toFixed(1)+" "+Y(d[2]).toFixed(1)).join("");
+  el("path",{d:top+bot+"Z",fill:"rgba(91,47,224,.10)"},s);
+  el("line",{x1:L,x2:W-R,y1:Y(PROM),y2:Y(PROM),stroke:"#9C97AE","stroke-width":1},s);
+  el("line",{x1:L,x2:W-R,y1:Y(REGLA_C),y2:Y(REGLA_C),stroke:"#00B37E","stroke-width":1.5,"stroke-dasharray":"5 4"},s);
+  el("path",{d:D.map((d,i)=>(i?"L":"M")+X(d[0]).toFixed(1)+" "+Y(d[2]).toFixed(1)).join(""),fill:"none",stroke:"#0099FF","stroke-width":2,"stroke-linejoin":"round"},s);
+  el("path",{d:top,fill:"none",stroke:"#5B2FE0","stroke-width":2,"stroke-linejoin":"round"},s);
+  const u=D[D.length-1];
+  el("circle",{cx:X(u[0]),cy:Y(u[1]),r:5,fill:"#5B2FE0",stroke:"#fff","stroke-width":2},s);
+  el("circle",{cx:X(u[0]),cy:Y(u[2]),r:5,fill:"#0099FF",stroke:"#fff","stroke-width":2},s);
+  // pico
+  if(rango>=72){const pi=D.reduce((a,d,i)=>d[1]>D[a][1]?i:a,0);const pd=D[pi];el("circle",{cx:X(pd[0]),cy:Y(pd[1]),r:4,fill:"#5B2FE0",stroke:"#fff","stroke-width":2},s);txt(s,X(pd[0]),Y(pd[1])-10,"pico "+nf0.format(pd[1]),{"font-size":11,fill:"#170B33","text-anchor":"middle","font-weight":600})}
+  // crosshair
+  const g=el("g",{style:"display:none"},s);const cl=el("line",{y1:T,y2:H-B,stroke:"#170B33","stroke-width":1},g);
+  const c1=el("circle",{r:5,fill:"#5B2FE0",stroke:"#fff","stroke-width":2},g),c2=el("circle",{r:5,fill:"#0099FF",stroke:"#fff","stroke-width":2},g);
+  const hit=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent",tabindex:0,"aria-label":"Explorar valores con las flechas"},s);
+  let idx=D.length-1;
+  function ver(i){idx=Math.max(0,Math.min(D.length-1,i));const d=D[idx];const x=X(d[0]);g.style.display="";cl.setAttribute("x1",x);cl.setAttribute("x2",x);c1.setAttribute("cx",x);c1.setAttribute("cy",Y(d[1]));c2.setAttribute("cx",x);c2.setAttribute("cy",Y(d[2]));
+    tip.textContent="";const f=fecha(d[0]);const h=document.createElement("div");h.className="t-h";h.textContent=DIAS[f.getDay()]+" "+f.getDate()+", "+hora(f);tip.appendChild(h);
+    [[d[1],"compra","#5B2FE0"],[d[2],"venta por proveedor","#0099FF"],[d[1]-d[2],"te cuesta ir y volver","#C9BDF5"]].forEach(r=>{const row=document.createElement("div");row.className="t-r";const i=document.createElement("i");i.style.background=r[2];const v=document.createElement("span");v.className="t-v";v.textContent=nf2.format(r[0]);const n=document.createElement("span");n.textContent=r[1];row.append(i,v,n);tip.appendChild(row)});
+    const bw=box.clientWidth;tip.style.left=Math.min(Math.max(x+12,0),bw-190)+"px";if(x>bw-200)tip.style.left=(x-200)+"px";tip.style.top="8px";tip.classList.add("ver")}
+  function quitar(){g.style.display="none";tip.classList.remove("ver")}
+  const desde=cx=>{const r=s.getBoundingClientRect();const px=(cx-r.left)*(W/r.width);let b=0,bd=1e9;D.forEach((d,i)=>{const dd=Math.abs(X(d[0])-px);if(dd<bd){bd=dd;b=i}});return b};
+  hit.addEventListener("pointermove",e=>ver(desde(e.clientX)));hit.addEventListener("pointerdown",e=>ver(desde(e.clientX)));
+  hit.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")quitar()});
+  hit.addEventListener("focus",()=>ver(idx));hit.addEventListener("blur",quitar);
+  hit.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){ver(idx+1);e.preventDefault()}if(e.key==="ArrowLeft"){ver(idx-1);e.preventDefault()}});
+}
+$$(".rango button").forEach(b=>b.addEventListener("click",()=>{$$(".rango button").forEach(x=>x.setAttribute("aria-pressed",x===b));rango=+b.dataset.r;dibujarTasa()}));
+(function(){const tb=$("#tTabla tbody");S.filter(d=>fecha(d[0]).getHours()%12===10||d[0]===164).forEach(d=>{const f=fecha(d[0]);const r=tb.insertRow();[DIAS[f.getDay()]+" "+f.getDate()+", "+hora(f),nf2.format(d[1]),nf2.format(d[2]),nf2.format(d[3])].forEach(t=>{r.insertCell().textContent=t})})})();
+
+/* ---------- navegación y hoja ---------- */
+const det=$("#detalle");let vista=null,ultimoFoco=null;
+function abrir(v,sinAnim){
+  if(v==="hoy"){cerrar();return}
+  vista=v;$$(".vista").forEach(x=>x.classList.toggle("activa",x.dataset.vista===v));
+  $$("[data-ir]").forEach(b=>{if(b.closest(".nav,.tabs"))b.setAttribute("aria-current",b.dataset.ir===v||(v==="propuesta"&&b.dataset.ir==="hoy"&&!esEscritorio())?"page":"false")});
+  if(!esEscritorio())$$(".tabs .tab").forEach(b=>b.setAttribute("aria-current",b.dataset.ir===v||(v==="propuesta"&&b.dataset.ir==="hoy")?"page":"false"));
+  $$(".nav button").forEach(b=>b.setAttribute("aria-current",(b.dataset.ir===v)?"page":"false"));
+  $$(".item").forEach(i=>i.classList.toggle("sel",esEscritorio()&&(i.dataset.ir===v&&(v==="propuesta"||i===document.activeElement))));
+  if(esEscritorio()&&v==="propuesta")$("#itemProp").classList.add("sel");
+  $("#hojaTit").textContent={propuesta:"Propuesta",tasa:"Tasa",pagos:"Pagos",reglas:"Reglas"}[v];
+  if(!esEscritorio()){
+    ultimoFoco=document.activeElement;
+    if(sinAnim){det.classList.add("sin-anim");requestAnimationFrame(()=>requestAnimationFrame(()=>det.classList.remove("sin-anim")))}
+    det.classList.add("abierto");det.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+    if(!sinAnim)setTimeout(()=>$("#cerrar").focus({preventScroll:true}),350);
+  }
+  requestAnimationFrame(()=>{if(v==="tasa")dibujarTasa();if(v==="propuesta")dibujarEsc()});
+  if(v==="propuesta")iniciarReloj();
+  const sc=$(".vista.activa .hoja-scroll");if(sc)sc.scrollTop=0;
+}
+function cerrar(){
+  if(esEscritorio())return;
+  det.classList.remove("abierto");det.setAttribute("aria-hidden","true");document.body.style.overflow="";
+  $$(".tabs .tab").forEach(b=>b.setAttribute("aria-current",b.dataset.ir==="hoy"?"page":"false"));
+  if(location.hash)history.replaceState(null,"",location.pathname);
+  if(ultimoFoco&&ultimoFoco.focus)ultimoFoco.focus({preventScroll:true});
+}
+$$("[data-ir]").forEach(b=>b.addEventListener("click",()=>abrir(b.dataset.ir)));
+$("#velo").addEventListener("click",cerrar);$("#cerrar").addEventListener("click",cerrar);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&det.classList.contains("abierto"))cerrar()});
+// arrastrar la asa para cerrar
+(function(){const asa=$("#asa"),hoja=$("#hoja");let y0=null,dy=0;
+  asa.addEventListener("pointerdown",e=>{y0=e.clientY;asa.setPointerCapture(e.pointerId);hoja.style.transition="none"});
+  asa.addEventListener("pointermove",e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);hoja.style.transform=`translateY(${dy}px)`});
+  const fin=()=>{if(y0===null)return;hoja.style.transition="";hoja.style.transform="";if(dy>110)cerrar();y0=null;dy=0};
+  asa.addEventListener("pointerup",fin);asa.addEventListener("pointercancel",fin);
+})();
+
+/* ---------- cotización con cuenta regresiva ---------- */
+let seg=60,timer=null;
+function iniciarReloj(){
+  if(timer)return;
+  const arco=$("#relojArco"),C=119.4;
+  const pintar=()=>{arco.setAttribute("stroke-dashoffset",(C*(1-seg/60)).toFixed(1));arco.setAttribute("stroke",seg<=10?"#E8603C":"#5B2FE0");$("#relojTxt").textContent=seg;$("#cotizTxt").textContent="El precio se actualizará en "+seg+" s";$("#exitoSeg").textContent=seg+" s"};
+  pintar();
+  timer=setInterval(()=>{seg--;if(seg<0){seg=60;const c=$("#cotiz");c.classList.remove("renovada");void c.offsetWidth;c.classList.add("renovada");$("#cotizTxt").textContent="Precio renovado"}pintar()},1000);
+}
+
+/* ---------- desliza para aprobar ---------- */
+(function(){
+  const pista=$("#desliza"),per=$("#perilla"),rel=$("#relleno"),rot=$("#rotulo");let x0=null,dx=0,max=0,movio=false;
+  const pos=v=>{per.style.transform=`translateX(${v}px)`;rel.style.width=(64+v)+"px";rot.style.opacity=Math.max(0,1-v/(max*.6))};
+  per.addEventListener("pointerdown",e=>{max=pista.clientWidth-64;x0=e.clientX;movio=false;pista.classList.remove("vuelve");per.setPointerCapture(e.pointerId)});
+  per.addEventListener("pointermove",e=>{if(x0===null)return;dx=Math.max(0,Math.min(max,e.clientX-x0));if(dx>4)movio=true;pos(dx)});
+  const soltar=()=>{if(x0===null)return;x0=null;if(dx>=max*.88){pos(max);setTimeout(aprobar,160)}else{pista.classList.add("vuelve");pos(0)}dx=0};
+  per.addEventListener("pointerup",soltar);per.addEventListener("pointercancel",soltar);
+  per.addEventListener("click",e=>{if(movio){e.preventDefault();return}if(e.detail===0){aprobar()}else{pista.classList.add("vuelve");pos(Math.min(36,pista.clientWidth));setTimeout(()=>pos(0),260);avisar("Desliza el botón hasta el final para aprobar")}});
+  per.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){aprobar();e.preventDefault()}});
+  window.__reiniciarDesliza=()=>{pista.classList.add("vuelve");pos(0)};
+})();
+function aprobar(){
+  $("#vProp").classList.add("prop-hecha");
+  $("#estProp").innerHTML='<span class="est est-ok">Aprobada</span>termina con tu código en Belo';
+  const ic=$("#itemProp .ic");ic.classList.add("ic-ok");ic.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.4 7.4 12.6 14 5.6" fill="none" stroke="#007A55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $(".vista.activa .hoja-scroll").scrollTop=0;
+}
+$("#deshacer").addEventListener("click",()=>{
+  $("#vProp").classList.remove("prop-hecha");window.__reiniciarDesliza();
+  $("#estProp").innerHTML='<span class="est est-espera">En espera</span>falta 0,56 % para tu regla';
+  const ic=$("#itemProp .ic");ic.classList.remove("ic-ok");ic.innerHTML='<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" fill="none" stroke="#EEE9FD" stroke-width="4"/><circle cx="21" cy="21" r="18" fill="none" stroke="#5B2FE0" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="31.7" transform="rotate(-90 21 21)"/><path d="M15 18h11l-3-3M27 24H16l3 3" fill="none" stroke="#170B33" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  avisar("Aprobación cancelada. No se movió plata.");
+});
+$("#abrirBelo").addEventListener("click",()=>avisar("En la app real, aquí se abre Belo para poner tu código."));
+$("#nuevaRegla").addEventListener("click",()=>avisar("Escribe la regla como se la dirías a alguien de tu equipo."));
+$$(".interruptor").forEach(b=>b.addEventListener("click",()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);avisar(on?"Regla activada":"Regla pausada. El agente deja de usarla.")}));
+
+/* ---------- arranque ---------- */
+ponerEsc(3650,true);
+const h=location.hash.replace("#","");
+const mapa={aprobar:"propuesta",propuesta:"propuesta",tasa:"tasa",pagos:"pagos",reglas:"reglas"};
+if(h==="aprobada"){abrir("propuesta",true);aprobar()}else if(mapa[h])abrir(mapa[h],true);else if(esEscritorio())abrir("propuesta",true);
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(esEscritorio()&&!vista)abrir("propuesta",true);if(vista==="tasa")dibujarTasa();dibujarEsc()},120)});
+})();
+</script>
+</body>
+</html>

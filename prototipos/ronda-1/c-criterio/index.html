@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía, nota de hoy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,650;1,7..72,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mesa:#DCE3DF;      /* fondo de escritorio */
+  --papel:#F7F9F6;     /* hoja de la nota */
+  --tinta:#18233A;     /* texto */
+  --grafito:#566073;   /* texto secundario */
+  --lapiz:#2F57C9;     /* lápiz azul del agente: subrayados, marcas, serie principal */
+  --lapiz-claro:#7D8FBF;
+  --lapiz-lavado:rgba(47,87,201,.09);
+  --favor:#0B8466;     /* a favor / cubierto */
+  --riesgo:#B0640A;    /* en contra / riesgo, sin alarma */
+  --riesgo-lavado:rgba(176,100,10,.09);
+  --regla:#CBD3CE;     /* líneas de la hoja y grilla */
+  --g1:#5B6577; --g2:#8E99AB; --g3:#BAC3CF;
+  --serif:"Literata",Georgia,serif;
+  --sans:"Public Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mesa);color:var(--tinta);font-family:var(--sans);font-size:15px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lapiz);outline-offset:2px;border-radius:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- barra del producto ---------- */
+.barra{max-width:1240px;margin:0 auto;padding:18px 32px 14px;display:flex;align-items:baseline;gap:28px;flex-wrap:wrap}
+.marca{font-family:var(--serif);font-weight:650;font-size:22px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+.marca svg{align-self:center}
+.empresa{color:var(--grafito);font-size:14px}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;color:var(--grafito)}
+.nav a:hover{background:rgba(24,35,58,.06);color:var(--tinta)}
+.nav a[aria-current]{color:var(--tinta);font-weight:600;box-shadow:inset 0 -2px 0 var(--tinta);border-radius:0}
+
+/* ---------- la hoja ---------- */
+.hoja{max-width:1240px;margin:0 auto 48px;background:var(--papel);border:1px solid #C3CCC6;border-radius:4px;position:relative}
+.cabecera{display:grid;grid-template-columns:minmax(0,1fr) 500px;column-gap:0;border-bottom:1px solid var(--regla)}
+.cabecera .izq{padding:28px 56px 24px}
+.cabecera .der{padding:28px 32px 24px 36px;border-left:2px solid var(--lapiz-claro)}
+.memo{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;font-size:14px}
+.memo dt{color:var(--grafito)}
+.memo dd{margin:0}
+.lectura{font-size:14px;color:var(--grafito);margin:0}
+.lectura strong{color:var(--tinta);font-weight:600}
+.pulso{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--favor);margin-right:6px;vertical-align:1px}
+
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 500px}
+.prosa{padding:36px 56px 36px;font-family:var(--serif);font-size:18px;line-height:1.62;max-width:none}
+.prosa > *{max-width:62ch}
+.margen{padding:36px 32px 36px 36px;border-left:2px solid var(--lapiz-claro);font-size:14px}
+.fila + .fila .prosa,.fila + .fila .margen{padding-top:12px}
+
+.conclusion{font-family:var(--serif);font-weight:500;font-size:31px;line-height:1.28;letter-spacing:-.012em;margin:0 0 18px;max-width:24em}
+.bajada{margin:0;font-size:18px;color:#2C374F}
+.saltar{margin:16px 0 0;font-family:var(--sans);font-size:15px;font-weight:600}
+.saltar a{color:var(--tinta);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.saltar a:hover{color:var(--lapiz)}
+.decision{scroll-margin-top:16px}
+
+h2{font-family:var(--serif);font-weight:650;font-size:23px;line-height:1.3;margin:0 0 12px;letter-spacing:-.005em}
+.prosa p{margin:0 0 14px}
+.prosa p:last-child{margin-bottom:0}
+
+/* subrayado de lápiz + letra de referencia */
+.afirma{text-decoration:underline;text-decoration-color:var(--lapiz);text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none;cursor:default;border-radius:2px;transition:background-color .15s}
+.ref{font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--lapiz);vertical-align:super;line-height:0;margin-left:2px;text-decoration:none;padding:0 1px}
+a.ref{text-decoration:none}
+.cita-r{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--lapiz);border:1.5px solid var(--lapiz);border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:2px;line-height:1;white-space:nowrap;text-decoration:none}
+.activa .afirma,.afirma.activa{background:var(--lapiz-lavado)}
+
+/* evidencia en el margen */
+.prueba{margin:0 0 26px;padding:10px 12px 12px;border-radius:4px;transition:background-color .15s;position:relative}
+.prueba:last-child{margin-bottom:0}
+.prueba.activa{background:var(--lapiz-lavado)}
+.prueba > header{display:flex;gap:8px;align-items:baseline;margin:0 0 8px}
+.letra{font-weight:700;color:var(--lapiz);font-size:13px;min-width:12px}
+.prueba h3{font-size:14px;font-weight:600;margin:0;line-height:1.35}
+.prueba .nota{color:var(--grafito);font-size:13px;margin:8px 0 0}
+.cita{margin:0;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.5;color:#2C374F}
+
+
+/* medidores de cobertura */
+.medidores{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.medidores .mn{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:5px}
+.medidores .mn strong{font-weight:600}
+.medidores .mn span{color:var(--grafito)}
+.pista{height:8px;border-radius:4px;background:rgba(11,132,102,.18);overflow:hidden}
+.pista span{display:block;height:100%;background:var(--favor);border-radius:4px 0 0 4px}
+.pista.vacia{background:#E3E8E4}
+.medidores .mv{display:flex;gap:10px;font-size:13px;margin-top:5px;color:var(--grafito)}
+
+/* barra segmentada */
+.seg{display:block;width:100%;height:auto;overflow:visible}
+.seg rect{cursor:default}
+.seg rect:focus{outline:none}
+.seg rect.on{opacity:.82}
+.leyenda{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.leyenda li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}
+.leyenda i{width:10px;height:10px;border-radius:2px;display:block}
+.leyenda .v{font-variant-numeric:tabular-nums;color:var(--tinta)}
+.leyenda span:not(.v){color:var(--grafito)}
+
+/* tabla de pagos y reglas */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:600;text-align:left;color:var(--grafito);padding:4px 6px 4px 0;border-bottom:1px solid var(--regla)}
+td{padding:4px 6px 4px 0;border-bottom:1px solid #E3E8E4;vertical-align:top}
+td.m,th.m{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.fuera td{color:var(--grafito)}
+.ok{color:var(--favor);font-weight:600;white-space:nowrap}
+.aun{color:var(--riesgo);font-weight:600;white-space:nowrap}
+.neutro{color:var(--grafito);font-weight:600;white-space:nowrap}
+.chk{display:inline-block;width:14px}
+
+/* gráfico de tasa */
+.fig{position:relative}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.claves{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--grafito);margin:0 0 6px;padding:0;list-style:none}
+.claves li{display:flex;align-items:center;gap:6px}
+.claves b{display:inline-block;width:16px;height:0;border-top:2px solid}
+.claves b.banda{height:9px;border:0;background:var(--lapiz-lavado);box-shadow:inset 0 0 0 1px rgba(47,87,201,.18)}
+.claves b.umbral{border-top:1.5px dashed var(--tinta)}
+.tip{position:absolute;pointer-events:none;background:var(--tinta);color:#F3F5F8;font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:4px;min-width:150px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:5;white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip .t{color:#B9C3D6;font-size:11.5px;margin-bottom:3px}
+.tip .r{display:grid;grid-template-columns:14px auto 1fr;gap:6px;align-items:center}
+.tip .r i{display:block;height:0;border-top:2px solid}
+.tip .r strong{font-weight:600;font-variant-numeric:tabular-nums}
+.tip .r span{color:#B9C3D6}
+details.tabla{margin-top:8px;font-size:12.5px}
+details.tabla summary{cursor:pointer;color:var(--grafito);width:max-content}
+details.tabla summary:hover{color:var(--tinta)}
+details.tabla table{margin-top:6px}
+
+/* escenarios */
+.esc{display:grid;gap:10px}
+.esc .e{display:grid;grid-template-columns:1fr;gap:4px;padding:2px 0;border-radius:3px}
+.esc .e:focus-visible{outline-offset:4px}
+.esc .q{font-size:13px;color:var(--grafito);display:flex;justify-content:space-between;gap:10px}
+.esc .q strong{color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.esc svg{display:block;width:100%;height:22px;overflow:visible}
+
+/* ---------- visto bueno ---------- */
+.decision{margin:8px 32px 32px 56px;border:2px solid var(--tinta);border-radius:6px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#FFFFFF}
+.decision .lado{padding:24px 28px}
+.decision .lado + .lado{border-left:1px solid var(--regla);background:#FBFCFB;border-radius:0 6px 6px 0}
+.decision h2{margin-bottom:4px}
+.decision .sub{margin:0 0 16px;color:var(--grafito);font-size:14px}
+.libro{display:grid;grid-template-columns:1fr auto;gap:0;font-size:15px;margin:0}
+.libro dt,.libro dd{padding:8px 0;border-bottom:1px solid #E3E8E4;margin:0}
+.libro dt{color:var(--grafito)}
+.libro dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.libro dd small{display:block;font-weight:400;color:var(--grafito);font-size:12.5px}
+.libro .peor dd{color:var(--riesgo)}
+.vence{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--grafito)}
+.reloj{width:120px;height:4px;background:#E3E8E4;border-radius:2px;overflow:hidden}
+.reloj span{display:block;height:100%;background:var(--tinta);transform-origin:left;transition:transform 1s linear}
+.vence strong{color:var(--tinta);font-variant-numeric:tabular-nums}
+
+.opciones{display:grid;gap:14px}
+.opcion p{margin:6px 0 0;font-size:13.5px;color:var(--grafito)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 18px;border-radius:5px;font-weight:600;font-size:15.5px;border:2px solid var(--tinta)}
+.btn-firma{background:var(--tinta);color:#FFFFFF}
+.btn-firma:hover{background:#26324D}
+.btn-esperar{background:transparent;color:var(--tinta)}
+.btn-esperar:hover{background:rgba(24,35,58,.05)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.criterio{font-family:var(--serif);font-size:15.5px;line-height:1.5;margin:0 0 4px;padding-left:12px;border-left:2px solid var(--lapiz)}
+.estado{margin-top:14px;padding:12px 14px;border-radius:4px;font-size:14px;display:none}
+.estado.on{display:block}
+.estado.enviada{background:var(--lapiz-lavado)}
+.estado.esperando{background:rgba(24,35,58,.05)}
+.estado.vencida{background:var(--riesgo-lavado)}
+.estado strong{display:block;margin-bottom:2px}
+
+/* pie de la nota */
+.pie{display:grid;grid-template-columns:minmax(0,1fr) 500px;border-top:1px solid var(--regla)}
+.pie .izq{padding:24px 56px 28px;font-size:13.5px;color:var(--grafito)}
+.pie .der{padding:24px 32px 28px 36px;border-left:2px solid var(--lapiz-claro)}
+.pie h4{font-family:var(--serif);font-size:16px;font-weight:650;color:var(--tinta);margin:0 0 8px}
+.reglas{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px}
+.reglas li{display:grid;grid-template-columns:30px 1fr;gap:6px;color:#2C374F}
+.reglas b{font-weight:600;color:var(--lapiz)}
+.reglas li:target{background:var(--lapiz-lavado);border-radius:3px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- responsivo ---------- */
+@media (max-width:1100px){
+  .cabecera,.fila,.pie{grid-template-columns:minmax(0,1fr) 380px}
+  .prosa,.cabecera .izq,.pie .izq{padding-left:36px;padding-right:36px}
+  .decision{margin-left:36px}
+}
+@media (max-width:860px){
+  .barra{padding:14px 16px 10px;gap:8px 16px}
+  .nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;margin-right:-16px;padding-right:16px}
+  .nav a{white-space:nowrap}
+  .hoja{margin:0 0 24px;border-radius:0;border-left:0;border-right:0}
+  .cabecera,.fila,.pie{grid-template-columns:1fr}
+  .cabecera .izq,.prosa,.pie .izq{padding:22px 16px}
+  .cabecera .der,.pie .der{border-left:0;border-top:1px solid var(--regla);padding:16px}
+  .fila + .fila .prosa{padding-top:22px}
+  .margen{border-left:2px solid var(--lapiz-claro);margin:0 16px 8px 16px;padding:4px 0 4px 10px}
+  .fila + .fila .margen{padding-top:4px}
+  .prueba{padding:8px 8px 10px}
+  .prosa{font-size:17px}
+  .conclusion{font-size:25px}
+  .bajada{font-size:17px}
+  h2{font-size:21px}
+  .decision{margin:16px;grid-template-columns:1fr}
+  .decision .lado{padding:18px 16px}
+  .decision .lado + .lado{border-left:0;border-top:1px solid var(--regla);border-radius:0 0 6px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (forced-colors:active){.afirma{text-decoration-color:LinkText}}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="marca">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14M9 2v14" stroke="#18233A" stroke-width="2"/><circle cx="9" cy="9" r="4" fill="none" stroke="#2F57C9" stroke-width="2"/></svg>
+    Vigía
+    <span class="empresa">Talleres Quimbaya SAS, con tu cuenta Belo</span>
+  </div>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#" aria-current="page">Hoy</a>
+    <a href="#">Tasa</a>
+    <a href="#">Propuesta</a>
+    <a href="#">Pagos</a>
+    <a href="#">Reglas</a>
+    <a href="#">Prueba histórica</a>
+  </nav>
+</header>
+
+<main class="hoja" id="nota">
+
+  <!-- cabecera tipo memorando -->
+  <section class="cabecera" aria-label="Datos de la nota">
+    <div class="izq">
+      <dl class="memo">
+        <dt>Para</dt><dd>Gerencia de Talleres Quimbaya SAS</dd>
+        <dt>De</dt><dd>Vigía, tu agente de tesorería</dd>
+        <dt>Fecha</dt><dd>Sábado 28 de noviembre de 2026, 10:42 a. m.</dd>
+      </dl>
+    </div>
+    <div class="der">
+      <p class="lectura"><span class="pulso" aria-hidden="true"></span><strong>Saldos y tasa leídos a las 10:38</strong> en tu cuenta Belo. Vuelvo a mirar cada 20 minutos; la próxima lectura es a las 10:58.</p>
+      <p class="lectura" style="margin-top:8px">Cada frase <span class="afirma" style="cursor:inherit">subrayada en azul</span> tiene su prueba en este margen, con la misma letra. Tus reglas se citan como <span class="cita-r">R1</span> y están al pie.</p>
+    </div>
+  </section>
+
+  <!-- conclusión primero -->
+  <div class="fila">
+    <div class="prosa">
+      <p class="conclusion">Tus pagos de los próximos 30 días <span class="afirma" data-p="a">están cubiertos</span><a class="ref" href="#p-a" data-p="a" aria-label="Prueba a">a</a>. El dólar se acerca a tu regla de compra, pero todavía no la cruza.</p>
+      <p class="bajada">Te dejo preparada una conversión de $23.000.000 a dólares por si quieres adelantarte. Es una propuesta mía, no una señal de tus reglas. En el peor de los escenarios que reviso perderías $1.108.000; abajo están las cuentas.</p>
+      <p class="saltar"><a href="#t-decision">Ver la cotización y decidir</a></p>
+    </div>
+    <aside class="margen" aria-label="Prueba de cobertura por moneda">
+      <section class="prueba" id="p-a" data-p="a">
+        <header><span class="letra">a</span><h3>Cobertura por moneda, pagos de 30 días más reserva</h3></header>
+        <ul class="medidores">
+          <li>
+            <div class="mn"><strong>Pesos</strong><span class="num">$115.550.000 de $184.600.000</span></div>
+            <div class="pista" role="img" aria-label="Pesos: comprometido el 62,6 % del saldo"><span style="width:62.6%"></span></div>
+            <div class="mv"><span class="ok">Cubierto</span><span>sobran $69.050.000</span></div>
+          </li>
+          <li>
+            <div class="mn"><strong>Dólares</strong><span class="num">US$ 8.200 de US$ 12.480</span></div>
+            <div class="pista" role="img" aria-label="Dólares: comprometido el 65,7 % del saldo"><span style="width:65.7%"></span></div>
+            <div class="mv"><span class="ok">Cubierto</span><span>sobran US$ 4.280; entran US$ 15.000 el 4/12</span></div>
+          </li>
+          <li>
+            <div class="mn"><strong>Pesos mexicanos</strong><span class="num">MX$ 0</span></div>
+            <div class="pista vacia" role="img" aria-label="Pesos mexicanos: sin saldo y sin pagos"></div>
+            <div class="mv"><span class="neutro">Sin pagos</span><span>cobro esperado el 4/12</span></div>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 1. cobertura -->
+  <div class="fila" id="cobertura">
+    <div class="prosa">
+      <h2>¿Están cubiertos los pagos?</h2>
+      <p>En pesos tienes <span class="afirma" data-p="b">$184.600.000</span><a class="ref" href="#p-b" data-p="b" aria-label="Prueba b">b</a>. Los pagos en pesos de aquí al 28 de diciembre suman $98.550.000 (arriendo, quincena y Madera Risaralda) y tu reserva es de $17.000.000<a class="cita-r" href="#r1">R1</a>. Apartando las dos cosas <span class="afirma" data-p="b">sobran $69.050.000</span><a class="ref" href="#p-b" data-p="b" aria-label="Prueba b">b</a>. Es el único dinero que propongo mover.</p>
+      <p>En dólares tienes US$ 12.480. <span class="afirma" data-p="c">El pago a Herrajes Dongguan del 4 de diciembre, US$ 8.200, ya está cubierto</span><a class="ref" href="#p-c" data-p="c" aria-label="Prueba c">c</a>, y ese mismo día entran US$ 15.000 del distribuidor de Ciudad de México.</p>
+      <p>La nómina del 30 de diciembre con prima, $118.900.000, queda fuera de la ventana de 30 días. Hoy la cubren lo que sobra y el cobro del cliente de Bogotá del 10 de diciembre. <span class="afirma" data-p="c">Si apruebas la conversión, esos $23.000.000 tienen que volver a pesos antes del 30</span><a class="ref" href="#p-c" data-p="c" aria-label="Prueba c">c</a>; queda anotado.</p>
+    </div>
+    <aside class="margen" aria-label="Pruebas de cobertura">
+      <section class="prueba" id="p-b" data-p="b">
+        <header><span class="letra">b</span><h3>Tus $184.600.000 en pesos, repartidos</h3></header>
+        <svg class="seg" id="segCop" role="img" aria-label="Pesos: pagos de 30 días 98.550.000, reserva 17.000.000, libre 46.050.000, propuesta 23.000.000"></svg>
+        <ul class="leyenda" id="leyCop"></ul>
+      </section>
+      <section class="prueba" id="p-c" data-p="c">
+        <header><span class="letra">c</span><h3>Pagos y entradas hasta fin de año</h3></header>
+        <table>
+          <thead><tr><th>Fecha</th><th>Qué</th><th class="m">Monto</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1/12</td><td>Arriendo bodega</td><td class="m">$9.800.000</td><td class="ok">cubierto</td></tr>
+            <tr><td class="num">4/12</td><td>Herrajes Dongguan</td><td class="m">US$ 8.200</td><td class="ok">cubierto</td></tr>
+            <tr class="fuera"><td class="num">4/12</td><td>Cobro CDMX</td><td class="m">+US$ 15.000</td><td></td></tr>
+            <tr class="fuera"><td class="num">10/12</td><td>Cobro Bogotá</td><td class="m">+$52.000.000</td><td></td></tr>
+            <tr><td class="num">15/12</td><td>Nómina quincena</td><td class="m">$61.300.000</td><td class="ok">cubierto</td></tr>
+            <tr><td class="num">20/12</td><td>Madera Risaralda</td><td class="m">$27.450.000</td><td class="ok">cubierto</td></tr>
+            <tr><td class="num">30/12</td><td>Nómina y prima</td><td class="m">$118.900.000</td><td class="neutro">con el 10/12</td></tr>
+          </tbody>
+        </table>
+        <p class="nota">Al 29/12 tendrías $138.050.000 en pesos sin convertir, o $115.050.000 si apruebas. La nómina y la reserva piden $135.900.000: con la conversión faltan $20.850.000, por eso los dólares vuelven a pesos antes del 26/12.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 2. tasa -->
+  <div class="fila" id="tasa">
+    <div class="prosa">
+      <h2>¿Qué está haciendo el dólar?</h2>
+      <p><span class="afirma" data-p="d">Comprar un dólar hoy cuesta 3.519,54 pesos. Hace tres días llegó a 3.612</span><a class="ref" href="#p-d" data-p="d" aria-label="Prueba d">d</a>. El promedio de los últimos 7 días es 3.571, así que <span class="afirma" data-p="d">hoy está 1,5 % por debajo</span><a class="ref" href="#p-d" data-p="d" aria-label="Prueba d">d</a>.</p>
+      <p>Tu regla de compra pide 2 % por debajo<a class="cita-r" href="#r2">R2</a>: eso sería 3.499,58. Faltan 19,96 pesos para que se cumpla.</p>
+      <p>Venderlo hoy te daría 3.437,11 por vía de un proveedor, o 3.406,82 retirando directo a tu banco. <span class="afirma" data-p="e">Entre comprar y volver a vender se pierde entre 2,4 % y 3,3 %</span><a class="ref" href="#p-e" data-p="e" aria-label="Prueba e">e</a>: es lo que el dólar tiene que subir solo para quedar igual.</p>
+    </div>
+    <aside class="margen" aria-label="Pruebas de la tasa">
+      <section class="prueba" id="p-d" data-p="d">
+        <header><span class="letra">d</span><h3>Dólar en pesos, últimos 14 días</h3></header>
+        <ul class="claves">
+          <li><b style="border-color:var(--lapiz)"></b>Compra</li>
+          <li><b style="border-color:var(--lapiz-claro)"></b>Venta</li>
+          <li><b style="border-color:var(--g1)"></b>Promedio 7 días</li>
+          <li><b class="umbral"></b>Regla R2</li>
+        </ul>
+        <div class="fig" id="figTasa">
+          <svg id="svgTasa" viewBox="0 0 372 214" role="img" aria-label="Tasa de compra y venta del dólar del 15 al 28 de noviembre. Pico de 3.612 el 25 de noviembre; hoy 3.519,54; promedio de 7 días 3.571; regla de compra en 3.499,58."></svg>
+          <div class="tip" id="tipTasa" role="status" aria-live="polite"></div>
+        </div>
+        <details class="tabla"><summary>Ver los datos en tabla</summary><table id="tablaTasa"></table></details>
+      </section>
+      <section class="prueba" id="p-e" data-p="e">
+        <header><span class="letra">e</span><h3>Lo que cuesta ir y volver, por cada dólar</h3></header>
+        <table>
+          <thead><tr><th>Hoy</th><th class="m">Pesos</th><th class="m">Pierdes</th></tr></thead>
+          <tbody>
+            <tr><td>Compras a</td><td class="m">3.519,54</td><td class="m"></td></tr>
+            <tr><td>Vendes vía proveedor, la mejor vía</td><td class="m">3.437,11</td><td class="m">2,4 %</td></tr>
+            <tr><td>Vendes directo a tu banco</td><td class="m">3.406,82</td><td class="m">3,3 %</td></tr>
+          </tbody>
+        </table>
+        
+      </section>
+    </aside>
+  </div>
+
+  <!-- 3. propuesta -->
+  <div class="fila" id="propuesta">
+    <div class="prosa">
+      <h2>¿Qué te propongo?</h2>
+      <p>Convertir $23.000.000 a dólares, un tercio de lo que sobra, como pide tu regla de ir por partes<a class="cita-r" href="#r5">R5</a>. Recibirías cerca de US$ 6.535, que se quedan en dólares rindiendo 10 % al año.</p>
+      <p>A favor: el dólar bajó 2,6 % desde el pico en tres días y está cerca de tu precio de compra. En contra: <span class="afirma" data-p="f">tu regla del 2 % no se cumple todavía, y no puedo asegurarte que la ganancia vaya a superar el costo de ida y vuelta</span><a class="ref" href="#p-f" data-p="f" aria-label="Prueba f">f</a>. Además, 6,67 de esos 10 puntos de rendimiento son una campaña temporal de Belo.</p>
+      <p>Mi criterio: es una compra razonable pero adelantada. Si prefieres esperar, te aviso cuando el dólar llegue a 3.499,58 y la cotización estará lista en ese momento.</p>
+    </div>
+    <aside class="margen" aria-label="Pruebas de la propuesta">
+      <section class="prueba" id="p-f" data-p="f">
+        <header><span class="letra">f</span><h3>Tus reglas frente a esta propuesta</h3></header>
+        <table>
+          <tbody>
+            <tr><td><a class="cita-r" href="#r1" style="margin-left:0">R1</a></td><td>No toca pagos de 30 días ni la reserva</td><td class="ok">se cumple</td></tr>
+            <tr><td><a class="cita-r" href="#r2" style="margin-left:0">R2</a></td><td>2 % bajo el promedio; hoy va en 1,5 %</td><td class="aun">aún no</td></tr>
+            <tr><td><a class="cita-r" href="#r4" style="margin-left:0">R4</a></td><td>Ganancia esperada mayor que el costo</td><td class="neutro">sin certeza</td></tr>
+            <tr><td><a class="cita-r" href="#r5" style="margin-left:0">R5</a></td><td>$23.000.000 es un tercio de $69.050.000</td><td class="ok">se cumple</td></tr>
+            <tr><td><a class="cita-r" href="#r6" style="margin-left:0">R6</a></td><td>Aviso si cae 3 %: en 3.334</td><td class="neutro">queda activa</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 4. riesgo -->
+  <div class="fila" id="riesgo">
+    <div class="prosa">
+      <h2>¿Qué arriesgas?</h2>
+      <p>Lo que vuelve a tus pesos depende del precio de venta del dólar cuando regreses. <span class="afirma" data-p="g">Si sube a 3.650, vuelves con $23.853.000 y ganas $853.000. Si se queda igual, vuelves con $22.461.000: pierdes $539.000, que es el costo de ida y vuelta. Si baja a 3.350, vuelves con $21.892.000 y pierdes $1.108.000</span><a class="ref" href="#p-g" data-p="g" aria-label="Prueba g">g</a>.</p>
+      <p>Si el dólar de venta cae a 3.334, un 3 % menos que hoy, te aviso para que vuelvas a pesos antes de la nómina<a class="cita-r" href="#r6">R6</a>. Aparte, dejas de ganar cerca de $40.000 por cada 15 días en dólares, porque los pesos rinden 14,23 % al año y los dólares 10 %.</p>
+    </div>
+    <aside class="margen" aria-label="Pruebas del riesgo">
+      <section class="prueba" id="p-g" data-p="g">
+        <header><span class="letra">g</span><h3>Con qué vuelves a pesos, según el dólar de venta</h3></header>
+        <div class="esc" id="escenarios"></div>
+        <div class="tip" id="tipEsc" role="status" aria-live="polite"></div>
+        <p class="nota">Recibes ≈ US$ 6.535 por $23.000.000. Para no perder, el dólar de venta tiene que llegar a 3.519,54, lo mismo que pagas hoy al comprar.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- decisión humana -->
+  <section class="decision" aria-labelledby="t-decision">
+    <div class="lado">
+      <h2 id="t-decision">Tu visto bueno</h2>
+      <p class="sub">Cotización de Belo para esta conversión. No mueve plata hasta que la confirmes.</p>
+      <dl class="libro">
+        <dt>Entregas</dt><dd>$23.000.000<small>de tus pesos (COLt)</small></dd>
+        <dt>Recibes</dt><dd>≈ US$ 6.535<small>en dólares digitales (USDT)</small></dd>
+        <dt>Tasa de compra</dt><dd>3.519,54</dd>
+        <div class="peor" style="display:contents"><dt>Lo peor de los escenarios</dt><dd>−$1.108.000<small>si el dólar de venta baja a 3.350</small></dd></div>
+      </dl>
+      <div class="vence" id="vence" aria-live="off">
+        <span>La cotización vence en</span>
+        <strong id="cuenta">1:00</strong>
+        <span class="reloj" aria-hidden="true"><span id="barraReloj"></span></span>
+      </div>
+    </div>
+    <div class="lado">
+      <p class="criterio">Mi lectura: razonable pero adelantada. Tú decides.</p>
+      <div class="opciones">
+        <div class="opcion">
+          <button class="btn btn-firma" id="aprobar" type="button">Aprobar la conversión de $23.000.000</button>
+          <p>Belo te pide confirmarla en su app con tu código. Hasta ese momento no se mueve ni un peso.</p>
+        </div>
+        <div class="opcion">
+          <button class="btn btn-esperar" id="esperar" type="button">Esperar a que se cumpla mi regla</button>
+          <p>No convierto nada. Te aviso si el dólar llega a 3.499,58 y te traigo una cotización nueva.</p>
+        </div>
+      </div>
+      <div class="estado" id="estado" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- pie: reglas citadas -->
+  <footer class="pie">
+    <div class="izq">
+      <h4>Tus reglas, como las escribiste</h4>
+      <ol class="reglas">
+        <li id="r1"><b>R1</b><span>La plata de los pagos de los próximos 30 días no se toca, y siempre queda una reserva de $17.000.000.</span></li>
+        <li id="r2"><b>R2</b><span>Sugiéreme comprar dólares si están 2 % por debajo del promedio de los últimos 7 días.</span></li>
+        <li id="r3"><b>R3</b><span>Sugiéreme vender dólares si están 2 % por encima del promedio de 7 días.</span></li>
+        <li id="r4"><b>R4</b><span>Solo sugiere si la ganancia esperada supera el costo de ida y vuelta.</span></li>
+        <li id="r5"><b>R5</b><span>Convierte por partes: máximo un tercio del excedente por vez.</span></li>
+        <li id="r6"><b>R6</b><span>Si compré dólares y caen 3 %, avísame para volver a pesos antes de la fecha de pago.</span></li>
+      </ol>
+    </div>
+    <div class="der">
+      <h4>Lo que no hago</h4>
+      <p style="margin:0;font-size:13.5px;color:#2C374F">No predigo el mercado ni convierto por mi cuenta. Leo tus saldos, cotizo y te propongo; tú confirmas en la app de Belo. Los retiros a tu banco los haces tú desde la app.</p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent){var n=document.createElementNS(NS,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+  function miles(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+  function tasa(n){var s=n.toFixed(2).split(".");return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+s[1];}
+  function cop(n){return (n<0?"−":"")+"$"+miles(Math.abs(n));}
+  function copSign(n){return (n>0?"+":n<0?"−":"")+"$"+miles(Math.abs(n));}
+  function mill(n){var v=n/1e6;var s=(Math.round(v*10)/10).toString().replace(".",",");return "$"+s+" M";}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+  /* ---------- vínculo afirmación ↔ prueba ---------- */
+  function marcar(id,on){
+    document.querySelectorAll('[data-p="'+id+'"]').forEach(function(n){n.classList.toggle("activa",on);});
+  }
+  document.querySelectorAll("[data-p]").forEach(function(n){
+    var id=n.getAttribute("data-p");
+    n.addEventListener("mouseenter",function(){marcar(id,true);});
+    n.addEventListener("mouseleave",function(){marcar(id,false);});
+    n.addEventListener("focusin",function(){marcar(id,true);});
+    n.addEventListener("focusout",function(){marcar(id,false);});
+  });
+
+  /* ---------- a: barra segmentada de pesos ---------- */
+  (function(){
+    var svg=document.getElementById("segCop");
+    var partes=[
+      {n:"Pagos de 30 días",v:98550000,c:css("--g1"),t:"#FFFFFF"},
+      {n:"Reserva",v:17000000,c:css("--g2"),t:"#18233A"},
+      {n:"Libre, sin mover",v:46050000,c:css("--g3"),t:"#18233A"},
+      {n:"Propuesta de hoy",v:23000000,c:css("--lapiz"),t:"#FFFFFF"}
+    ];
+    var total=184600000,W=360,H=28,gap=2;
+    svg.setAttribute("viewBox","0 0 "+W+" "+(H+20));
+    var x=0,tip=document.createElement("div");
+    var ley=document.getElementById("leyCop");
+    partes.forEach(function(p,i){
+      var w=(p.v/total)*W-(i<partes.length-1?gap:0);
+      var r=el("rect",{x:x,y:0,width:Math.max(w,1),height:H,rx:4,fill:p.c,tabindex:0,role:"img","aria-label":p.n+": "+cop(p.v)+", "+(p.v/total*100).toFixed(1).replace(".",",")+" %"},svg);
+      var t=el("title",{},r);t.textContent=p.n+": "+cop(p.v);
+      var lab=el("text",{x:x+7,y:H/2+4.5,fill:p.t,"font-size":"12","font-weight":"600","font-family":"Public Sans, sans-serif"},svg);
+      lab.textContent=mill(p.v);
+      if(lab.getComputedTextLength()+12>w)svg.removeChild(lab);
+      x+=w+gap;
+      var li=document.createElement("li");
+      var sw=document.createElement("i");sw.style.background=p.c;li.appendChild(sw);
+      var s=document.createElement("span");s.textContent=p.n;li.appendChild(s);
+      var v=document.createElement("span");v.className="v";v.textContent=cop(p.v);li.appendChild(v);
+      ley.appendChild(li);
+      r.addEventListener("mouseenter",function(){r.classList.add("on");});
+      r.addEventListener("mouseleave",function(){r.classList.remove("on");});
+    });
+    // marca de los $69.050.000 libres sobre la barra
+    var x0=(115550000/total)*W, x1=W;
+    el("path",{d:"M"+x0+" "+(H+6)+"v5H"+x1+"v-5",fill:"none",stroke:css("--lapiz"),"stroke-width":"1.5"},svg);
+    var tt=el("text",{x:x0,y:H+20,"font-size":"11.5","font-family":"Public Sans, sans-serif",fill:css("--tinta"),dx:"0"},svg);
+    tt.textContent="sobran $69.050.000";
+    tt.setAttribute("x",x0); tt.setAttribute("y",H+24);
+    svg.setAttribute("viewBox","0 0 "+W+" "+(H+28));
+  })();
+
+  /* ---------- d: gráfico de tasa ---------- */
+  (function(){
+    var compra=[3488,3476,3490,3497,3509,3498,3502,3495,3511,3524,3530,3519,3536,3548,3566,3589,3612,3597,3565,3519.54];
+    var dif=[.0262,.0281,.0249,.0305,.0273,.0291,.0258,.0312,.0268,.0244,.0287,.0296,.0259,.0275,.0302,.0266,.0283,.0251,.0270];
+    var venta=compra.map(function(c,i){return i===compra.length-1?3437.11:Math.round(c*(1-dif[i])*100)/100;});
+    var datos=[];
+    for(var i=6;i<compra.length;i++){
+      var s=0;for(var j=i-6;j<=i;j++)s+=compra[j];
+      var d=9+i;
+      datos.push({f:d+"/11",c:compra[i],v:venta[i],p:s/7});
+    }
+    var umbral=3499.58;
+    var svg=document.getElementById("svgTasa"),W=372,H=214,L=40,R=60,T=18,B=24;
+    var y0=3380,y1=3630,n=datos.length;
+    function X(i){return L+(W-L-R)*i/(n-1);}
+    function Y(v){return T+(H-T-B)*(1-(v-y0)/(y1-y0));}
+    var tinta=css("--tinta"),lap=css("--lapiz"),lapc=css("--lapiz-claro"),g1=css("--g1"),reg=css("--regla");
+    [3400,3450,3500,3550,3600].forEach(function(v){
+      el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:reg,"stroke-width":"1"},svg);
+      var t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":"10.5",fill:css("--grafito"),"font-family":"Public Sans, sans-serif",style:"font-variant-numeric:tabular-nums"},svg);
+      t.textContent=miles(v);
+    });
+    [0,4,8,13].forEach(function(i){
+      var t=el("text",{x:X(i),y:H-6,"text-anchor":i===13?"end":"middle","font-size":"10.5",fill:css("--grafito"),"font-family":"Public Sans, sans-serif"},svg);
+      t.textContent=i===13?"hoy 28/11":datos[i].f;
+    });
+    // banda compra-venta = costo
+    var band="M"+datos.map(function(d,i){return X(i)+" "+Y(d.c);}).join("L")+"L"+datos.slice().reverse().map(function(d,k){return X(n-1-k)+" "+Y(d.v);}).join("L")+"Z";
+    el("path",{d:band,fill:lap,"fill-opacity":".09"},svg);
+    function linea(key,color,w){return el("path",{d:"M"+datos.map(function(d,i){return X(i)+" "+Y(d[key]);}).join("L"),fill:"none",stroke:color,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"},svg);}
+    // regla
+    el("line",{x1:L,x2:W-R,y1:Y(umbral),y2:Y(umbral),stroke:tinta,"stroke-width":"1.25","stroke-dasharray":"4 3"},svg);
+    linea("p",g1,2);
+    linea("v",lapc,2);
+    linea("c",lap,2);
+    // etiquetas al final
+    function etiqueta(y,txt,peso,color){var t=el("text",{x:W-R+8,y:y+4,"font-size":"11","font-weight":peso,fill:color||tinta,"font-family":"Public Sans, sans-serif",style:"font-variant-numeric:tabular-nums"},svg);t.textContent=txt;return t;}
+    etiqueta(Y(datos[n-1].p)-2,"3.571","500",css("--grafito"));
+    etiqueta(Y(datos[n-1].c)+3,"3.519,54","700");
+    etiqueta(Y(umbral)+12,"3.499,58","500",css("--grafito"));
+    etiqueta(Y(datos[n-1].v)+2,"3.437,11","500",css("--grafito"));
+    // pico
+    var ip=10;
+    el("circle",{cx:X(ip),cy:Y(datos[ip].c),r:4.5,fill:lap,stroke:css("--papel"),"stroke-width":"2"},svg);
+    var tp=el("text",{x:X(ip),y:Y(datos[ip].c)-9,"text-anchor":"middle","font-size":"11","font-family":"Public Sans, sans-serif",fill:tinta},svg);
+    tp.textContent="pico 3.612";
+    el("circle",{cx:X(n-1),cy:Y(datos[n-1].c),r:4.5,fill:lap,stroke:css("--papel"),"stroke-width":"2"},svg);
+
+    // capa de interacción
+    var cruz=el("line",{x1:0,x2:0,y1:T,y2:H-B,stroke:tinta,"stroke-width":"1",opacity:"0"},svg);
+    var foco=el("circle",{r:4.5,fill:lap,stroke:css("--papel"),"stroke-width":"2",opacity:"0"},svg);
+    var hit=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent",tabindex:"0","aria-label":"Explorar la tasa día por día con las flechas"},svg);
+    var tip=document.getElementById("tipTasa"),fig=document.getElementById("figTasa"),actual=n-1;
+    function fila(color,val,nombre){
+      var r=document.createElement("div");r.className="r";
+      var i=document.createElement("i");i.style.borderColor=color;r.appendChild(i);
+      var s=document.createElement("strong");s.textContent=val;r.appendChild(s);
+      var sp=document.createElement("span");sp.textContent=nombre;r.appendChild(sp);
+      return r;
+    }
+    function mostrar(i){
+      actual=i;var d=datos[i];
+      cruz.setAttribute("x1",X(i));cruz.setAttribute("x2",X(i));cruz.setAttribute("opacity","1");
+      foco.setAttribute("cx",X(i));foco.setAttribute("cy",Y(d.c));foco.setAttribute("opacity","1");
+      tip.textContent="";
+      var t=document.createElement("div");t.className="t";t.textContent=(i===n-1?"Hoy, ":"")+d.f+"/2026";tip.appendChild(t);
+      tip.appendChild(fila(lap,tasa(d.c),"compra"));
+      tip.appendChild(fila(lapc,tasa(d.v),"venta"));
+      tip.appendChild(fila(g1,tasa(d.p),"promedio 7 días"));
+      var dv=((d.c/d.p)-1)*100;
+      var g=document.createElement("div");g.className="t";g.style.marginTop="4px";g.style.marginBottom="0";
+      g.textContent="Compra "+(dv<0?"":"+")+dv.toFixed(1).replace(".",",")+" % frente al promedio";tip.appendChild(g);
+      var box=svg.getBoundingClientRect(),sc=box.width/W;
+      var px=X(i)*sc, w=tip.offsetWidth||170;
+      var left=px+12; if(left+w>box.width) left=px-w-12; if(left<0)left=0;
+      tip.style.left=left+"px"; tip.style.top=(T*sc)+"px";
+      tip.classList.add("on");
+    }
+    function ocultar(){cruz.setAttribute("opacity","0");foco.setAttribute("opacity","0");tip.classList.remove("on");}
+    hit.addEventListener("pointermove",function(e){
+      var box=svg.getBoundingClientRect(),sx=(e.clientX-box.left)*W/box.width;
+      var i=Math.round((sx-L)/((W-L-R)/(n-1)));mostrar(Math.max(0,Math.min(n-1,i)));
+    });
+    hit.addEventListener("pointerleave",ocultar);
+    hit.addEventListener("focus",function(){mostrar(actual);});
+    hit.addEventListener("blur",ocultar);
+    hit.addEventListener("keydown",function(e){
+      if(e.key==="ArrowLeft"){mostrar(Math.max(0,actual-1));e.preventDefault();}
+      if(e.key==="ArrowRight"){mostrar(Math.min(n-1,actual+1));e.preventDefault();}
+    });
+    // tabla gemela
+    var tb=document.getElementById("tablaTasa");
+    var h=document.createElement("thead");h.innerHTML="<tr><th>Día</th><th class='m'>Compra</th><th class='m'>Venta</th><th class='m'>Prom. 7 días</th></tr>";tb.appendChild(h);
+    var b=document.createElement("tbody");
+    datos.forEach(function(d){var tr=document.createElement("tr");[d.f,tasa(d.c),tasa(d.v),tasa(d.p)].forEach(function(v,k){var td=document.createElement("td");td.textContent=v;if(k)td.className="m";tr.appendChild(td);});b.appendChild(tr);});
+    tb.appendChild(b);
+  })();
+
+  /* ---------- g: escenarios (barras divergentes desde cero) ---------- */
+  (function(){
+    var esc=[
+      {q:"Si sube a 3.650",r:23853000,d:853000},
+      {q:"Si se queda en 3.437,11",r:22461000,d:-539000},
+      {q:"Si baja a 3.350",r:21892000,d:-1108000},
+      {q:"Rendimiento que dejas de ganar en 15 días",r:null,d:-40000}
+    ];
+    var cont=document.getElementById("escenarios"),max=1200000,W=360,cero=W*(1108000/(1108000+900000))+6;
+    esc.forEach(function(e){
+      var box=document.createElement("div");box.className="e";box.tabIndex=0;
+      var lab=(e.d>0?"ganas ":"pierdes ")+"$"+miles(Math.abs(e.d));
+      box.setAttribute("aria-label",e.q+(e.r?": vuelves con "+cop(e.r)+", ":": ")+lab);
+      var q=document.createElement("div");q.className="q";
+      var a=document.createElement("span");a.textContent=e.q;q.appendChild(a);
+      var b=document.createElement("strong");b.textContent=copSign(e.d);q.appendChild(b);
+      box.appendChild(q);
+      var svg=el("svg",{viewBox:"0 0 "+W+" 22",preserveAspectRatio:"none","aria-hidden":"true"});
+      el("line",{x1:cero,x2:cero,y1:0,y2:22,stroke:css("--tinta"),"stroke-width":"1"},svg);
+      var scale=(cero-4)/max*0.96;
+      var w=Math.max(2,Math.abs(e.d)*scale);
+      var x=e.d>0?cero+1:cero-1-w;
+      var color=e.d>0?css("--favor"):css("--riesgo");
+      // extremo redondeado lejos de la línea de cero
+      var r=4,h=14,y=4;
+      var dpath=e.d>0
+        ? "M"+x+" "+y+"H"+(x+w-r)+"Q"+(x+w)+" "+y+" "+(x+w)+" "+(y+r)+"V"+(y+h-r)+"Q"+(x+w)+" "+(y+h)+" "+(x+w-r)+" "+(y+h)+"H"+x+"Z"
+        : "M"+(x+w)+" "+y+"H"+(x+r)+"Q"+x+" "+y+" "+x+" "+(y+r)+"V"+(y+h-r)+"Q"+x+" "+(y+h)+" "+(x+r)+" "+(y+h)+"H"+(x+w)+"Z";
+      el("path",{d:dpath,fill:color},svg);
+      box.appendChild(svg);
+      if(e.r){var n=document.createElement("div");n.className="q";n.style.marginTop="-2px";var s=document.createElement("span");s.textContent="vuelves con "+cop(e.r);n.appendChild(s);box.appendChild(n);}
+      cont.appendChild(box);
+    });
+    var nota=document.createElement("div");nota.className="q";nota.style.borderTop="1px solid var(--regla)";nota.style.paddingTop="8px";
+    var s1=document.createElement("span");s1.textContent="Si el dólar de venta cae a 3.334, te aviso (R6)";nota.appendChild(s1);
+    cont.appendChild(nota);
+  })();
+
+  /* ---------- decisión: cotización con vencimiento ---------- */
+  (function(){
+    var DUR=60,rest=DUR,estado="abierta";
+    var cuenta=document.getElementById("cuenta"),barra=document.getElementById("barraReloj");
+    var ap=document.getElementById("aprobar"),es=document.getElementById("esperar"),box=document.getElementById("estado");
+    function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+    function pintar(){cuenta.textContent=fmt(rest);barra.style.transform="scaleX("+(rest/DUR)+")";}
+    function decir(cls,t1,t2){box.className="estado on "+cls;box.textContent="";var s=document.createElement("strong");s.textContent=t1;box.appendChild(s);box.appendChild(document.createTextNode(t2));}
+    pintar();
+    var timer=setInterval(function(){
+      if(estado==="esperando")return;
+      rest=Math.max(0,rest-1);pintar();
+      if(rest===0){
+        clearInterval(timer);
+        if(estado==="abierta"){
+          estado="vencida";
+          ap.textContent="Volver a cotizar";
+          decir("vencida","La cotización venció.","Las tasas cambian cada minuto. Pide una nueva y revisa las cifras antes de aprobar.");
+        }else if(estado==="enviada"){
+          decir("vencida","La cotización venció sin confirmarse en Belo.","No se movió plata. Puedes volver a cotizar cuando quieras.");
+          estado="vencida";ap.disabled=false;ap.textContent="Volver a cotizar";
+        }
+      }
+    },1000);
+    ap.addEventListener("click",function(){
+      if(estado==="vencida"){location.reload();return;}
+      estado="enviada";ap.disabled=true;ap.textContent="Aprobada, falta confirmar en Belo";es.disabled=true;
+      decir("enviada","Abre la app de Belo y confirma con tu código.","Allí verás los mismos $23.000.000 y la tasa 3.519,54. Si no confirmas antes de que venza la cotización, no pasa nada.");
+    });
+    es.addEventListener("click",function(){
+      estado="esperando";ap.disabled=true;es.disabled=true;
+      document.getElementById("vence").style.visibility="hidden";
+      decir("esperando","Listo, no convierto nada.","Te escribo si el dólar de compra llega a 3.499,58, con una cotización nueva para que la revises.");
+    });
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.resultado { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
+.resultado > span:last-child { font-size: 14px; color: var(--txt-2); }
+.res { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
+.pos { color: var(--menta-osc); }
+.neg { color: var(--coral-osc); }
+.conteo { margin: 6px 0 0; font-size: 15px; }
+.pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.nota { margin: 12px 0 0; font-size: 12.5px; color: var(--txt-2); }
+.tabla { margin-top: 10px; font-size: 13px; }
+.tabla summary { cursor: pointer; font-weight: 600; color: var(--morado); padding: 4px 0; }
+.tabla table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.tabla td, .tabla th { padding: 6px 4px; text-align: right; font-weight: 500; }
+.tabla th:first-child, .tabla td:first-child, .tabla th:nth-child(2), .tabla td:nth-child(2) { text-align: left; }
+.tabla th { color: var(--txt-2); }

@@ -1,0 +1,12 @@
+.ancho { display: flex; background: var(--suave); border-radius: 14px; padding: 4px; gap: 2px; }
+.ancho button {
+  flex: 1; text-align: center; padding: 9px 4px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  color: var(--txt-2); transition: background .2s, color .2s;
+}
+.compacto { display: flex; background: var(--suave); border-radius: 12px; padding: 3px; width: max-content; }
+.compacto button { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--txt-2); }
+.editor { display: flex; flex: 1; gap: 8px; }
+.editor button { flex: 1; text-align: center; padding: 10px 6px; border-radius: 12px; font-weight: 600; font-size: 14px; color: var(--txt-2); }
+.ancho button[aria-pressed="true"], .compacto button[aria-pressed="true"], .editor button[aria-pressed="true"] {
+  background: #fff; color: var(--txt); box-shadow: var(--sombra-boton);
+}

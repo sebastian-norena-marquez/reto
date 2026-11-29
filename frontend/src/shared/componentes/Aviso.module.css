@@ -1,0 +1,8 @@
+.aviso {
+  position: fixed; left: 50%; bottom: 96px; z-index: 60;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--indigo); color: #fff; padding: 11px 16px; border-radius: 14px;
+  font-size: 13.5px; max-width: calc(100% - 32px); transition: all .25s;
+}
+.ver { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 1024px) { .aviso { bottom: 32px; } }

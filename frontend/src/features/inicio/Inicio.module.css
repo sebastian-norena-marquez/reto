@@ -1,0 +1,62 @@
+/* Bienvenida en tres pasos (prototipo: .inicio, .ini-in, .paso…) */
+.inicio { min-height: 100vh; background: var(--fondo); }
+.caja { max-width: 440px; margin: 0 auto; padding: 22px 24px 40px; }
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+.tit { font-size: 30px; font-weight: 700; letter-spacing: -.025em; margin: 44px 0 6px; line-height: 1.1; }
+.tit:focus { outline: none; }
+.sub { margin: 0; color: var(--txt-2); }
+
+.pasos { list-style: none; margin: 30px 0 0; padding: 0; }
+.paso { padding: 16px 0; }
+.pasoCab { display: flex; align-items: center; gap: 14px; }
+.pasoN {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 14px; font-weight: 700; background: var(--suave); color: var(--txt-3);
+}
+.paso[aria-current="step"] .pasoN { background: var(--morado); color: #fff; }
+.hecho .pasoN { background: var(--menta); color: var(--txt); }
+.pasoT { font-weight: 600; font-size: 17px; flex: 1; }
+.paso:not([aria-current="step"]):not(.hecho) .pasoT { color: var(--txt-3); }
+.pasoRes { font-size: 13px; color: var(--txt-2); text-align: right; }
+.pasoCuerpo { padding: 12px 0 0 44px; }
+.pasoCuerpo > p { margin: 0; color: var(--txt-2); font-size: 14.5px; }
+
+.btn {
+  display: flex; width: 100%; justify-content: center; align-items: center; height: 50px; margin-top: 18px;
+  border-radius: 99px; background: var(--morado); color: #fff; font-weight: 600; font-size: 16px; text-align: center;
+}
+.btn:focus-visible { border-radius: 99px; }
+.btn:disabled { opacity: .75; cursor: progress; }
+.cargando {
+  display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 10px;
+  border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: gira .7s linear infinite;
+}
+@keyframes gira { to { transform: rotate(360deg); } }
+
+.pasoCuerpo > p.conectado { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-weight: 600; color: var(--txt); }
+.pasoCuerpo > p.saldosLeidos { margin: 6px 0 0; font-size: 14px; }
+.pasoCuerpo > p.error { margin-top: 12px; font-size: 14px; color: var(--ambar-osc); }
+.pasoCuerpo > p.notaPaso { margin-top: 12px; font-size: 13.5px; }
+
+.nomina { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.que { flex: 1; min-width: 0; }
+.que b { display: block; font-weight: 600; }
+.que span { font-size: 12.5px; color: var(--txt-2); white-space: nowrap; }
+.que .envuelve { white-space: normal; display: block; }
+.inp {
+  width: 136px; height: 44px; border: 0; border-radius: 14px; background: var(--suave); padding: 0 12px;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--txt); text-align: right;
+}
+.inp::placeholder { color: var(--txt-3); }
+.inp:focus-visible { outline: 3px solid var(--morado); outline-offset: 0; }
+.inp:disabled { color: var(--txt-3); }
+
+.reglas { list-style: none; margin: 6px 0 0; padding: 0; }
+.reglas li { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 14.5px; }
+.reglas li span { flex: 1; }
+
+@media (min-width: 1024px) {
+  .inicio { background: var(--fondo-escritorio); padding: 48px 0; }
+  .caja { background: #fff; border-radius: 28px; padding: 36px 40px 40px; box-shadow: 0 0 0 1px var(--linea); }
+  .tit { margin-top: 28px; }
+}
