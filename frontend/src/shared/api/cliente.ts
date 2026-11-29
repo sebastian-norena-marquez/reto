@@ -34,38 +34,56 @@ export type Transporte = (metodo: Metodo, ruta: string, cuerpo?: unknown) => Pro
 /**
  * Clave de la API cuando Kairo no corre en tu máquina.
  *
- * En local no hace falta ninguna. Publicado, el backend exige KAIRO_CLAVE: se
- * entra una vez con `?clave=…` en la URL y queda guardada en este navegador.
+ * En local no hace falta ninguna. Publicado, el backend exige KAIRO_CLAVE y se
+ * pide una vez por pestaña.
+ *
+ * No se acepta por la URL a propósito: ahí quedaría en los registros de acceso
+ * del servidor, en el historial y en cualquier mensaje donde se pegue el
+ * enlace. Y en sessionStorage, no en localStorage, para que no se quede
+ * guardada en un computador prestado.
  */
 const CLAVE = 'kairo.clave'
 
-function leerClave(): string {
+function guardada(): string {
   try {
-    const enUrl = new URLSearchParams(location.search).get('clave')
-    if (enUrl) {
-      localStorage.setItem(CLAVE, enUrl)
-      // que no se quede a la vista en la barra de direcciones ni en el historial
-      history.replaceState(null, '', location.pathname + location.hash)
-      return enUrl
-    }
-    return localStorage.getItem(CLAVE) ?? ''
+    return sessionStorage.getItem(CLAVE) ?? ''
   } catch {
     return ''
   }
 }
 
-const transporteHttp: Transporte = async (metodo, ruta, cuerpo) => {
-  let r: Response
-  const clave = leerClave()
+function pedirla(): string {
+  const dada = (window.prompt('Esta instalación de Kairo pide una clave para operar.') ?? '').trim()
+  if (dada) {
+    try {
+      sessionStorage.setItem(CLAVE, dada)
+    } catch {
+      /* sin almacenamiento: se vuelve a pedir */
+    }
+  }
+  return dada
+}
+
+async function enviar(metodo: Metodo, ruta: string, cuerpo: unknown, clave: string): Promise<Response> {
   const cabeceras: Record<string, string> = {}
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
   if (clave) cabeceras['X-Kairo-Clave'] = clave
+  return fetch(`/api${ruta}`, {
+    method: metodo,
+    headers: cabeceras,
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  })
+}
+
+const transporteHttp: Transporte = async (metodo, ruta, cuerpo) => {
+  let r: Response
   try {
-    r = await fetch(`/api${ruta}`, {
-      method: metodo,
-      headers: cabeceras,
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-    })
+    r = await enviar(metodo, ruta, cuerpo, guardada())
+    // la primera vez que el backend pide clave, se pide y se reintenta una vez
+    if (r.status === 401) {
+      const dada = pedirla()
+      if (dada) r = await enviar(metodo, ruta, cuerpo, dada)
+    }
   } catch {
     throw new ErrorApi(0, {
       mensaje: 'No pudimos hablar con Kairo. Revisa tu conexión.',

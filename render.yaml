@@ -7,8 +7,8 @@
 #
 # La API va protegida con KAIRO_CLAVE, que Render genera. Sin ella, cualquiera
 # con la URL podría pedir un token del MCP de Kairo y operar la cuenta de Belo.
-# Para entrar al panel se abre una vez `?clave=<la clave>`, que queda guardada
-# en el navegador.
+# El panel la pide una vez por pestaña; no se pasa por la URL, donde quedaría
+# en los registros de acceso y en cualquier mensaje donde se pegue el enlace.
 services:
   - type: web
     name: kairo
