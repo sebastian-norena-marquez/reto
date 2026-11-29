@@ -80,6 +80,8 @@ class Config:
     mcp_token: str | None = None
     claude_bin: str = "claude"
     claude_modelo: str | None = None
+    # Clave compartida para la API. Vacía en local: sin credenciales, como antes.
+    clave: str | None = None
 
     @classmethod
     def desde_entorno(cls) -> Config:
@@ -100,6 +102,7 @@ class Config:
             mcp_token=e.get("KAIRO_MCP_TOKEN") or None,
             claude_bin=e.get("KAIRO_CLAUDE_BIN", "claude"),
             claude_modelo=e.get("KAIRO_CLAUDE_MODELO") or None,
+            clave=e.get("KAIRO_CLAVE") or None,
         )
 
     def entorno_mcp(self) -> dict[str, str]:

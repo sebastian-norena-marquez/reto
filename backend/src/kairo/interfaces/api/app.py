@@ -3,21 +3,26 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.routing import Route
 
 from kairo.composicion import Contenedor, construir
 from kairo.interfaces.api.errores import registrar_manejadores
 from kairo.interfaces.api.routers import conexion, entradas, ia, otros, pagos, propuestas, reglas, tablero
+from kairo.interfaces.api.seguridad import exigir_clave
 from kairo.interfaces.mcp.http import ConToken, app_http
 from kairo.interfaces.mcp.servidor import crear_servidor_mcp
 from kairo.interfaces.vigilante import Vigilante
 
 ORIGENES = ["http://localhost:5173", "http://127.0.0.1:5173"]
+# Publicado, el frontend vive en otro dominio: KAIRO_ORIGENES los agrega.
+# El CORS no es una defensa — solo rige en navegadores —; la defensa es KAIRO_CLAVE.
+ORIGENES += [o.strip() for o in os.environ.get("KAIRO_ORIGENES", "").split(",") if o.strip()]
 
 
 def crear_app(contenedor: Contenedor | None = None, vigilar: bool | None = None) -> FastAPI:
@@ -61,7 +66,7 @@ def crear_app(contenedor: Contenedor | None = None, vigilar: bool | None = None)
     )
     registrar_manejadores(app)
     for modulo in (tablero, conexion, pagos, entradas, reglas, propuestas, otros, ia):
-        app.include_router(modulo.router, prefix="/api")
+        app.include_router(modulo.router, prefix="/api", dependencies=[Depends(exigir_clave)])
     protegido = ConToken(asgi_mcp, lambda token: app.state.contenedor.ia.token_valido(token))
     app.router.routes.append(Route("/mcp", endpoint=protegido, methods=["GET", "POST", "DELETE"]))
     app.router.routes.append(Route("/mcp/", endpoint=protegido, methods=["GET", "POST", "DELETE"]))
