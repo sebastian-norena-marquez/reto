@@ -31,12 +31,39 @@ type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 export type Transporte = (metodo: Metodo, ruta: string, cuerpo?: unknown) => Promise<unknown>
 
+/**
+ * Clave de la API cuando Kairo no corre en tu máquina.
+ *
+ * En local no hace falta ninguna. Publicado, el backend exige KAIRO_CLAVE: se
+ * entra una vez con `?clave=…` en la URL y queda guardada en este navegador.
+ */
+const CLAVE = 'kairo.clave'
+
+function leerClave(): string {
+  try {
+    const enUrl = new URLSearchParams(location.search).get('clave')
+    if (enUrl) {
+      localStorage.setItem(CLAVE, enUrl)
+      // que no se quede a la vista en la barra de direcciones ni en el historial
+      history.replaceState(null, '', location.pathname + location.hash)
+      return enUrl
+    }
+    return localStorage.getItem(CLAVE) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 const transporteHttp: Transporte = async (metodo, ruta, cuerpo) => {
   let r: Response
+  const clave = leerClave()
+  const cabeceras: Record<string, string> = {}
+  if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
+  if (clave) cabeceras['X-Kairo-Clave'] = clave
   try {
     r = await fetch(`/api${ruta}`, {
       method: metodo,
-      headers: cuerpo === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: cabeceras,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     })
   } catch {

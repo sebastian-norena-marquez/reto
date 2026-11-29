@@ -1,12 +1,14 @@
-# Despliegue de la demo de Kairo en Render.
+# Despliegue de Kairo en Render: el frontend como sitio estático y el backend
+# completo, con Belo simulado.
 #
-# Va solo el frontend, como sitio estático con VITE_API_SIMULADA=1: la app trae
-# su propia API simulada en el navegador, así que no hay backend que desplegar.
+# El frontend pide a `/api` con rutas relativas, así que el sitio estático
+# reescribe `/api/*` hacia el backend. No hay CORS de por medio: para el
+# navegador es el mismo origen.
 #
-# Es a propósito. La API de Kairo no tiene autenticación — está pensada para
-# correr en tu máquina, con el frontend en localhost. Publicada tal cual,
-# cualquiera podría pedirle un token de su MCP y operar sobre la cuenta de Belo
-# conectada. La demo pública no necesita backend, así que no lo exponemos.
+# La API va protegida con KAIRO_CLAVE, que Render genera. Sin ella, cualquiera
+# con la URL podría pedir un token del MCP de Kairo y operar la cuenta de Belo.
+# Para entrar al panel se abre una vez `?clave=<la clave>`, que queda guardada
+# en el navegador.
 services:
   - type: web
     name: kairo
@@ -14,11 +16,45 @@ services:
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
-    envVars:
-      - key: VITE_API_SIMULADA
-        value: "1"
     routes:
-      # la app enruta del lado del cliente: todo lo que no sea un archivo va al index
+      - type: rewrite
+        source: /api/*
+        destination: https://kairo-api.onrender.com/api/*
+      # la app enruta del lado del cliente: lo que no sea un archivo va al index
       - type: rewrite
         source: /*
         destination: /index.html
+
+  - type: web
+    name: kairo-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: uv run uvicorn kairo.interfaces.api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      # Belo simulado, y no por gusto: su servidor de OAuth solo acepta
+      # callbacks en loopback (http://127.0.0.1:…) o en hosts https de una
+      # lista que ellos controlan. Registrar el callback de Render devuelve
+      # invalid_redirect_uri, así que la conexión real no puede completarse
+      # desde un servidor. Con la cuenta real se trabaja en local, donde el
+      # callback es loopback y Belo sí lo acepta.
+      - key: KAIRO_BELO
+        value: simulado
+      # La clave de la API. Render la genera y no queda en el repositorio.
+      - key: KAIRO_CLAVE
+        generateValue: true
+      - key: KAIRO_ORIGENES
+        value: https://kairo.onrender.com
+      - key: KAIRO_FRONTEND_URL
+        value: https://kairo.onrender.com/
+      # El plan gratuito no tiene disco: la base vive en /tmp y se reinicia
+      # cuando el servicio duerme o se vuelve a desplegar. Al arrancar, Kairo
+      # siembra los datos del brief, así que la demo nunca se ve vacía.
+      - key: KAIRO_DB
+        value: /tmp/kairo.db
+      # El vigilante cotiza cada N minutos, pero el plan gratuito duerme el
+      # servicio por inactividad: mientras duerme, no vigila.
+      - key: KAIRO_VIGILAR
+        value: "1"
