@@ -1,0 +1,24 @@
+# Despliegue de la demo de Kairo en Render.
+#
+# Va solo el frontend, como sitio estático con VITE_API_SIMULADA=1: la app trae
+# su propia API simulada en el navegador, así que no hay backend que desplegar.
+#
+# Es a propósito. La API de Kairo no tiene autenticación — está pensada para
+# correr en tu máquina, con el frontend en localhost. Publicada tal cual,
+# cualquiera podría pedirle un token de su MCP y operar sobre la cuenta de Belo
+# conectada. La demo pública no necesita backend, así que no lo exponemos.
+services:
+  - type: web
+    name: kairo
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_SIMULADA
+        value: "1"
+    routes:
+      # la app enruta del lado del cliente: todo lo que no sea un archivo va al index
+      - type: rewrite
+        source: /*
+        destination: /index.html
