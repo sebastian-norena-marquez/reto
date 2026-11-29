@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparto · Reto Belo</title>
+<meta name="description" content="La plata se reparte en el momento en que entra, no en el momento en que pagas.">
+<style>
+  :root{--bg:#0A1020;--bg2:#111C33;--linea:#1d2b44;--tinta:#E6F1F5;
+        --tenue:#8FA6B8;--acento:#2DD4BF}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tinta);
+    font:16px/1.65 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  .env{max-width:900px;margin:0 auto;padding:60px 18px 90px}
+  h1{font-size:44px;margin:0;letter-spacing:-1.2px}
+  h1 b{color:var(--acento)}
+  .lema{font-size:21px;color:var(--tenue);margin:14px 0 8px;line-height:1.45}
+  .chip{display:inline-block;font-size:13px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;color:var(--acento);border:1px solid var(--acento);
+    border-radius:999px;padding:6px 14px;margin-bottom:28px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--tenue);
+    margin:48px 0 14px;font-weight:700}
+  video{width:100%;border-radius:16px;border:1px solid var(--linea);background:#000;display:block}
+  .pie{color:var(--tenue);font-size:14px;margin:10px 0 0}
+  .caja{background:var(--bg2);border:1px solid var(--linea);border-radius:16px;
+    padding:22px 26px;margin-bottom:12px}
+  .caja h3{margin:0 0 8px;font-size:18px}
+  .caja p{margin:0;color:var(--tenue);font-size:15px}
+  a{color:var(--acento);font-weight:700;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .enlaces{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .enlaces a{background:var(--bg2);border:1px solid var(--linea);border-radius:12px;
+    padding:12px 20px;color:var(--tinta)}
+  .enlaces a b{color:var(--acento)}
+  code{background:var(--bg2);border:1px solid var(--linea);border-radius:7px;
+    padding:2px 7px;font-size:14px;color:var(--acento)}
+  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--linea);
+    color:var(--tenue);font-size:14px}
+</style>
+</head>
+<body>
+<div class="env">
+  <div class="chip">Hackathon 30X · Reto Belo · Banca agéntica</div>
+  <h1>re<b>parto</b></h1>
+  <p class="lema">La plata se reparte en el momento en que entra,<br>no en el momento en que pagas.</p>
+  <p class="pie">Equipo <b>CodeLab</b></p>
+
+  <h2>Pitch · 67 s</h2>
+  <video controls preload="metadata" src="video/definitivos/pitch-reparto.mp4"></video>
+
+  <h2>Demo · 92 s sobre el panel real</h2>
+  <video controls preload="metadata" src="video/definitivos/demo-reparto.mp4"></video>
+  <p class="pie">Capturas reales del panel corriendo en Docker. Los montos son de ensayo:
+     la cuenta del hackathon está en ceros.</p>
+
+  <h2>Los tres obligatorios del reto</h2>
+  <div class="caja"><h3>Reglas claras</h3>
+    <p>Viven en un archivo que el dueño escribe una vez, y el panel las muestra en
+       palabras — incluida la lista de lo que el agente tiene prohibido hacer.</p></div>
+  <div class="caja"><h3>Control humano</h3>
+    <p>Tres puertas antes de que se mueva un peso: el agente propone, la regla filtra,
+       el dueño aprueba en el panel, y Belo pide una segunda confirmación en su app.
+       La aprobación no la inventamos nosotros: es la del propio sponsor.</p></div>
+  <div class="caja"><h3>Transparencia</h3>
+    <p>Cada propuesta trae su explicación en español y cada movimiento guarda la regla
+       que lo causó.</p></div>
+
+  <h2>Correrlo</h2>
+  <div class="caja"><p><code>docker compose up --build</code> y el panel queda en
+    <code>localhost:8099</code>. Sin dependencias: solo la librería estándar de Python.
+    La prueba del motor de reglas corre dentro del build, así que si el reparto pierde
+    un peso o una regla deja de cerrar, la imagen no se construye.</p></div>
+
+  <div class="enlaces">
+    <a href="https://github.com/sebastian-norena-marquez/reto"><b>→</b> El repositorio</a>
+    <a href="https://github.com/sebastian-norena-marquez/reto/blob/main/docs/ARQUITECTURA.md"><b>→</b> La arquitectura</a>
+    <a href="https://github.com/sebastian-norena-marquez/reto/tree/main/prototipos"><b>→</b> Los prototipos</a>
+  </div>
+
+  <footer>Comisiones, mínimos y tasas leídos de una cuenta real de Belo el 28/11/2026.<br>
+    El repositorio contiene <b>Kairo</b>, la versión siguiente: tesorería multimoneda con el
+    mismo agente sobre Belo.</footer>
+</div>
+</body>
+</html>
